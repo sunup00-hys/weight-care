@@ -110,12 +110,13 @@ function renderDoseMarkers(weekly,active,summary,x,L,R,T,B,colors){
    const firstSat=date(summary.from);firstSat.setDate(firstSat.getDate()+(6-firstSat.getDay()+7)%7);
    position=r.day<iso(firstSat)?0:Math.floor((date(r.day)-firstSat)/86400000/7)+1;
   }
-  const xx=x(position);if(xx<L||xx>R)continue;
+  const nextDay=date(r.day);nextDay.setDate(nextDay.getDate()+1);
+  const xx=weekly?x(position):(x(r.day)+x(iso(nextDay)))/2;if(xx<L||xx>R)continue;
   const known=r.dose_mg!=null&&Number.isFinite(Number(r.dose_mg))&&Number(r.dose_mg)>0;
   const dose=known?Number(r.dose_mg)+'mg':'용량 미입력';
-  const label=who(p)+' · '+(weekly?'용량변경 · ':r.day.slice(5).replace('-','/')+' · ')+dose;
+  const label=who(p)+' · '+(weekly?'용량변경 · ':r.day.slice(5).replace('-','/')+' 저녁 · ')+dose;
   const labelX=Math.max(L+10,Math.min(R-5,xx+(p==='wife'?-7:14))),labelY=B-12;
-  out+='<g data-dose-marker="'+p+'" data-dose-date="'+r.day+'"><title>'+who(p)+' · '+nice(r.day)+' · '+(weekly?'용량변경 · ':'투약 · ')+dose+'</title><line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="'+colors[p]+'" stroke-width="1.2" stroke-dasharray="2 5" opacity=".7"/><circle cx="'+xx+'" cy="'+(T+(p==='wife'?5:15))+'" r="4" fill="'+colors[p]+'"/><text x="'+labelX+'" y="'+labelY+'" transform="rotate(-90 '+labelX+' '+labelY+')" font-size="11" font-weight="700" fill="'+colors[p]+'" stroke="#14203a" stroke-width="3" paint-order="stroke">'+label+'</text></g>';
+  out+='<g data-dose-marker="'+p+'" data-dose-date="'+r.day+'"><title>'+who(p)+' · '+nice(r.day)+' · '+(weekly?'용량변경 · ':'저녁 투약 · ')+dose+'</title><line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="'+colors[p]+'" stroke-width="1.2" stroke-dasharray="2 5" opacity=".7"/><circle cx="'+xx+'" cy="'+(T+(p==='wife'?5:15))+'" r="4" fill="'+colors[p]+'"/><text x="'+labelX+'" y="'+labelY+'" transform="rotate(-90 '+labelX+' '+labelY+')" font-size="11" font-weight="700" fill="'+colors[p]+'" stroke="#14203a" stroke-width="3" paint-order="stroke">'+label+'</text></g>';
  }
  return out;
 }
