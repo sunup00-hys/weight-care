@@ -115,18 +115,41 @@ function renderDoseMarkers(weekly,active,summary,x,L,R,T,B,colors,notes=[]){
   const known=r.dose_mg!=null&&Number.isFinite(Number(r.dose_mg))&&Number(r.dose_mg)>0;
   const dose=known?Number(r.dose_mg)+'mg':'용량 미입력';
   const label=who(p)+' · '+(weekly?'용량변경 · ':r.day.slice(5).replace('-','/')+' 저녁 · ')+dose;
-  notes.push({day:r.day,color:colors[p],text:r.day.slice(5).replace('-','/')+' 저녁 · '+who(p)+' · '+(weekly?'용량변경 · ':'투약 · ')+dose});
+  notes.push({x:xx,day:r.day,color:colors[p],text:r.day.slice(5).replace('-','/')+' 저녁 · '+who(p)+' · '+(weekly?'용량변경 · ':'투약 · ')+dose});
   out+='<g data-dose-marker="'+p+'" data-dose-date="'+r.day+'"><title>'+who(p)+' · '+nice(r.day)+' · '+(weekly?'용량변경 · ':'저녁 투약 · ')+dose+'</title><line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="'+colors[p]+'" stroke-width="1.2" stroke-dasharray="2 5" opacity=".7"/><circle cx="'+xx+'" cy="'+(T+(p==='wife'?5:15))+'" r="4" fill="'+colors[p]+'"/></g>';
  }
  return out;
 }
 
 
-function renderMarkerNotes(notes){
- if(!notes.length)return '';
- return '<div class="graph-events" aria-label="그래프 기준선 설명">'+notes.slice().sort((a,b)=>a.day.localeCompare(b.day)).map(note=>'<div class="graph-event" style="border-left-color:'+note.color+'">'+esc(note.text)+'</div>').join('')+'</div>';
-}
 
+function layoutMarkerNotes(notes,L,R,T,B){
+ const boxes=[];
+ const overlap=(a,b)=>a.left<b.right+4&&a.right+4>b.left&&a.top<b.bottom+5&&a.bottom+5>b.top;
+ for(const [index,note] of notes.slice().sort((a,b)=>a.x-b.x||a.day.localeCompare(b.day)).entries()){
+  const text=note.text.replace('아침 공복 측정으로 변경','공복 측정 변경').replace(' · 투약 · ',' · ');
+  let placed=null;
+  for(const font of [8.5,8,7]){
+   const length=Math.min(B-T-20,Array.from(text).reduce((v,c)=>v+(/[^\x00-\x7F]/.test(c)?font:font*.57),0));
+   const columns=Array.from({length:Math.floor((R-L-12)/14)+1},(_,i)=>L+10+i*14).sort((a,b)=>Math.abs(a-note.x)-Math.abs(b-note.x));
+   for(const xx of columns){
+    const ys=index%2?[T+length+8,B-8]:[B-8,T+length+8];
+    for(const yy of ys){
+     const box={left:xx-font-3,right:xx+4,top:yy-length-4,bottom:yy+4};
+     if(boxes.some(other=>overlap(box,other)))continue;
+     placed={...box,x:xx,y:yy,font,length,text,note};break;
+    }
+    if(placed)break;
+   }
+   if(placed)break;
+  }
+  if(placed)boxes.push(placed);
+ }
+ return boxes;
+}
+function renderMarkerNotes(notes,L,R,T,B){
+ return layoutMarkerNotes(notes,L,R,T,B).map(b=>'<g data-chart-note="'+b.note.day+'"><title>'+esc(b.note.text)+'</title><rect x="'+b.left+'" y="'+b.top+'" width="'+(b.right-b.left)+'" height="'+(b.bottom-b.top)+'" rx="3" fill="#14203a" opacity=".9"/><text x="'+b.x+'" y="'+b.y+'" transform="rotate(-90 '+b.x+' '+b.y+')" font-size="'+b.font+'" textLength="'+b.length+'" lengthAdjust="spacingAndGlyphs" font-weight="650" fill="'+b.note.color+'">'+esc(b.text)+'</text></g>').join('');
+}
 function renderGraphs(){renderGraph(false);renderGraph(true)}
 function renderGraph(weekly=false){
  const now=new Date(),right=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),left=new Date(right.getFullYear(),right.getMonth(),right.getDate()-(chartDays-1));const from=iso(left),until=iso(right),dayCount=chartDays-1;const rangeLabel=from.slice(5).replace('-','/')+' — '+until.slice(5).replace('-','/');
@@ -163,17 +186,18 @@ function renderGraph(weekly=false){
  }
  if(!weekly&&active.includes('husband')){
   const markerX=(x('2026-11-23')+x('2026-11-24'))/2;
-  if(markerX>=L&&markerX<=R){markerNotes.push({day:"2026-11-24",color:colors.husband,text:"11/24부터 · 남편 · 아침 공복 측정으로 변경"});svg+='<g data-measurement-change="2026-11-24"><title>남편 · 11월 24일부터 아침 공복 측정으로 변경</title><line x1="'+markerX+'" x2="'+markerX+'" y1="'+T+'" y2="'+B+'" stroke="'+colors.husband+'" stroke-width="1" stroke-dasharray="3 5" opacity=".8"/></g>';}
+  if(markerX>=L&&markerX<=R){markerNotes.push({x:markerX,day:"2026-11-24",color:colors.husband,text:"11/24부터 · 남편 · 아침 공복 측정으로 변경"});svg+='<g data-measurement-change="2026-11-24"><title>남편 · 11월 24일부터 아침 공복 측정으로 변경</title><line x1="'+markerX+'" x2="'+markerX+'" y1="'+T+'" y2="'+B+'" stroke="'+colors.husband+'" stroke-width="1" stroke-dasharray="3 5" opacity=".8"/></g>';}
  }
  if(!weekly&&active.includes('wife')){
   const markerX=(x('2026-11-27')+x('2026-11-28'))/2;
-  if(markerX>=L&&markerX<=R){markerNotes.push({day:"2026-11-28",color:'#ff6b6b',text:"11/28부터 · 아내 · 아침 공복 측정으로 변경"});svg+='<g data-measurement-change="2026-11-28"><title>아내 · 11월 28일부터 아침 공복 측정으로 변경</title><line x1="'+markerX+'" x2="'+markerX+'" y1="'+T+'" y2="'+B+'" stroke="'+'#ff6b6b'+'" stroke-width="1" stroke-dasharray="3 5" opacity=".8"/></g>';}
+  if(markerX>=L&&markerX<=R){markerNotes.push({x:markerX,day:"2026-11-28",color:'#ff6b6b',text:"11/28부터 · 아내 · 아침 공복 측정으로 변경"});svg+='<g data-measurement-change="2026-11-28"><title>아내 · 11월 28일부터 아침 공복 측정으로 변경</title><line x1="'+markerX+'" x2="'+markerX+'" y1="'+T+'" y2="'+B+'" stroke="'+'#ff6b6b'+'" stroke-width="1" stroke-dasharray="3 5" opacity=".8"/></g>';}
  }
  svg+=renderDoseMarkers(weekly,active,summary,x,L,R,T,B,colors,markerNotes);
+ svg+=renderMarkerNotes(markerNotes,L,R,T,B);
  if(weekly&&summary.weeks){const ongoing=data.some(w=>w.period.includes('진행 중'));svg+='<text x="250" y="322" text-anchor="middle" font-size="11" fill="#aebfdf">'+summary.weeks+'주차'+(ongoing?' 진행 중 · 오늘까지 평균':' · 토요일~금요일 기준')+'</text>';}
  if(!data.length)svg+='<text x="250" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#e5edff">체중을 기록하면 여기에 표시돼요</text>';
  svg+='<text x="250" y="347" text-anchor="middle" font-size="11" fill="#aebfdf">'+(weekly?nice(summary.from)+' — '+nice(summary.until)+' · 기록일 평균':from.replaceAll('-','.')+' — '+until.replaceAll('-','.')+' · '+chartDays+'일')+'</text></svg>';
- if(weekly){svg=svg.replaceAll('chartBg','weeklyChartBg').replaceAll('wifeFade','weeklyWifeFade').replaceAll('husbandFade','weeklyHusbandFade').replaceAll('glow','weeklyGlow').replace('선택한 기간의 체중 및 BMI 그래프','시작 체중과 주차별 평균 체중 및 BMI 그래프');$('weeklyHelp').textContent='시작은 각자의 첫 체중 · 1주차부터 토요일~다음 금요일의 기록 평균';}$(weekly?'weeklyGraph':'graph').innerHTML=svg+renderMarkerNotes(markerNotes);
+ if(weekly){svg=svg.replaceAll('chartBg','weeklyChartBg').replaceAll('wifeFade','weeklyWifeFade').replaceAll('husbandFade','weeklyHusbandFade').replaceAll('glow','weeklyGlow').replace('선택한 기간의 체중 및 BMI 그래프','시작 체중과 주차별 평균 체중 및 BMI 그래프');$('weeklyHelp').textContent='시작은 각자의 첫 체중 · 1주차부터 토요일~다음 금요일의 기록 평균';}$(weekly?'weeklyGraph':'graph').innerHTML=svg;
 }
 
 let injectionDateBusy=false;
