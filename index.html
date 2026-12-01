@@ -16,7 +16,9 @@
 @media print{#healthNotes{display:none!important}#healthNotesPrint{display:block!important;white-space:pre-wrap;border:1px solid #ddd;padding:12px;min-height:90px}header,.global-visibility,.chart-switch,.footer,.health-tools,#previewBanner,#weightPanel,#bpPanel,#sleepPanel,#healthImageDialog{display:none!important}body,:root{background:white;color:#111}.wrap{max-width:none;padding:0}#app,#healthPanel,#healthContent{display:block!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:auto;padding:14px;margin:10px 0}.health-table-wrap{overflow:visible}.health-table{font-size:10px}.health-table th,.health-table td{min-width:0!important;padding:6px}.health-document img{max-width:100%;max-height:95vh;object-fit:contain}.health-document{break-inside:avoid}#healthNotes{height:auto;min-height:160px;overflow:visible}.health-hero{background:white}#healthStatus{display:none}#healthPanel p,#healthPanel li{font-size:11px}#healthLiverGraph{max-width:550px;margin:auto}.health-table thead{display:table-header-group}}
 
 
-.medication-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}.medication-table th,.medication-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #e7eaf2}.medication-table thead th{background:#f2f5fc;padding:12px 6px}.medication-table th:first-child{width:40%}.medication-table tbody th{font-weight:600}.medication-table tr.medication-today{background:#f0f5ff}.medication-check{min-height:44px;width:100%;max-width:105px;background:#f3f5f9;color:#68758d;border:1px solid #dce3ee;font-size:15px}.medication-check.done{background:#e2f4eb;color:#176344;border-color:#abd9c2}.medication-check:focus-visible{outline:3px solid #5479d4;outline-offset:2px}#medicationStatus{min-height:24px;font-size:14px;margin:10px 0}.medication-date small{display:block;font-size:14px}.medication-footer{display:flex;justify-content:center;margin-top:16px}
+.medication-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}.medication-table th,.medication-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #e7eaf2}.medication-table thead th{background:#f2f5fc;padding:12px 6px}.medication-table th:first-child{width:var(--medication-date-width,32%)}.medication-table tbody th{font-weight:600}.medication-table tr.medication-today{background:#f0f5ff}.medication-check{min-height:44px;width:100%;max-width:105px;background:#f3f5f9;color:#68758d;border:1px solid #dce3ee;font-size:15px}.medication-check.done{background:#e2f4eb;color:#176344;border-color:#abd9c2}.medication-check:focus-visible{outline:3px solid #5479d4;outline-offset:2px}#medicationStatus{min-height:24px;font-size:14px;margin:10px 0}.medication-date small{display:block;font-size:14px}.medication-footer{display:flex;justify-content:center;margin-top:16px}
+
+.medication-table-wrap{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #e7eaf2;border-radius:12px}.medication-table{min-width:var(--medication-min-width,0px)}.medication-table thead th{overflow-wrap:anywhere;vertical-align:middle;line-height:1.4}.medication-table th:first-child{position:sticky;left:0;background:#fff;z-index:1}.medication-table thead th:first-child{background:#f2f5fc;z-index:2}.medication-table tr.medication-today th:first-child{background:#f0f5ff}.medication-table.compact th,.medication-table.compact td{padding:7px 4px;font-size:14px}.medication-table.compact .medication-check{font-size:14px;padding:7px 3px;min-height:44px;border-radius:9px}.medication-column-form{display:flex;align-items:end;gap:8px;margin:16px 0;flex-wrap:wrap}.medication-column-form label{flex:1;min-width:140px;font-size:14px!important}.medication-column-form input{margin-top:6px;min-width:0;width:100%;font-size:16px}.medication-column-form button{min-height:44px;white-space:nowrap}#medicationScrollHint{font-size:14px}
 </style></head><body><main class="wrap"><header><div><div class="eyebrow">WEIGHT CARE · OUR JOURNEY</div><h1>우리 둘의 건강 기록 🌿</h1><small>매일의 작은 변화, 함께 쌓아가기</small></div><button class="secondary hidden" id="logout">로그아웃</button></header>
 <div class="actions" style="margin-bottom:16px"><a href="./growth.html" style="display:inline-block;text-decoration:none;border-radius:12px;padding:11px 15px;background:#eef1fa;color:#43516c;font-weight:700">🌱 서준 · 채원 성장 기록 ↗</a></div><section class="card" id="auth"><h2>안전하게 로그인</h2><p class="muted">아이디 sunup00으로 로그인하면 기록이 기기 간 동기화됩니다. 부부가 동일한 기록을 보려면 현재는 같은 로그인 계정을 사용해야 합니다.</p><form id="loginForm"><label>아이디</label><input id="email" type="text" autocomplete="username" value="sunup00" required><label>비밀번호</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button type="submit">로그인</button><button type="button" class="secondary" id="signup">새 계정 만들기</button><button type="button" class="secondary" id="resetPassword">비밀번호 재설정 메일</button><button type="button" id="preview">비밀번호 없이 먼저 체험하기</button></div></form><div id="authMsg" class="notice hidden"></div><form id="recoveryForm" class="hidden"><label>새 비밀번호</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button type="submit">새 비밀번호 저장</button></div></form></section>
 <div id="app" class="hidden"><div class="global-visibility"><strong id="wifeVisibilityStatus">아내 기록 표시 중</strong><button type="button" class="secondary" id="toggleWife" aria-pressed="false">아내 내용 숨기기</button></div><div id="previewBanner" class="notice warn hidden"><strong>체험 모드 · 이 기기에서만 저장</strong><div>실제 Supabase 기록은 불러오거나 변경하지 않습니다. 이 브라우저의 체험 기록은 다른 기기와 동기화되지 않습니다.</div><div class="actions"><button type="button" class="secondary" id="exitPreview">체험 종료 · 로그인 화면</button></div></div><div class="chart-switch" role="tablist" aria-label="건강 기록 탭"><button type="button" id="weightTab" role="tab" aria-selected="true" aria-controls="weightPanel" class="selected">체중 · 투약</button><button type="button" id="bpTab" role="tab" aria-selected="false" aria-controls="bpPanel">혈압 · 맥박</button><button type="button" id="sleepTab" role="tab" aria-selected="false" aria-controls="sleepPanel">수면 · 양압기</button><button type="button" id="healthTab" role="tab" aria-selected="false" aria-controls="healthPanel">건강관리</button></div>
@@ -41,7 +43,9 @@
 <h2 id="medicationTitle">매일 복약 체크</h2>
 <p class="graph-note">버튼을 누르면 - / 완료로 바뀌고 자동 저장됩니다.</p>
 <p id="medicationPeriod" class="graph-note"></p>
-<table class="medication-table"><thead><tr><th scope="col">날짜</th><th scope="col">우루사</th><th scope="col">당뇨약</th></tr></thead><tbody id="medicationRows"></tbody></table>
+<form id="medicationColumnForm" class="medication-column-form"><label for="medicationColumnName">추가할 약 이름<input id="medicationColumnName" type="text" maxlength="40" placeholder="약 이름 입력" required autocomplete="off"></label><button type="submit" id="medicationColumnAdd" disabled>약 추가</button></form>
+<div class="medication-table-wrap" tabindex="0" role="region" aria-label="날짜별 약 복용 체크표"><table id="medicationTable" class="medication-table"><thead><tr id="medicationHead"><th scope="col">날짜</th><th scope="col">우루사</th><th scope="col">당뇨약</th></tr></thead><tbody id="medicationRows"></tbody></table></div>
+<p id="medicationScrollHint" class="graph-note hidden">표를 좌우로 밀면 다른 약을 볼 수 있습니다.</p>
 <div class="medication-footer"><button type="button" id="medicationAdd" disabled>10일 추가</button></div>
 <p id="medicationStatus" role="status" aria-live="polite">복약 기록을 불러옵니다.</p>
 <button type="button" id="medicationRetry" class="secondary hidden">다시 불러오기</button>
@@ -437,14 +441,31 @@ initCloud();
 // Medication records are isolated from all existing health and MyAir records.
 const MEDICATION_TABLE='weight_care_medication_checks',MEDICATION_DEMO_KEY='weight-care-medication-preview-v1',MEDICATION_START='2026-12-01';
 let medicationRows=[],medicationOwner=null,medicationReady=false,medicationBusy=false,medicationRequest=0;
+const MEDICATION_COLUMNS_TABLE='weight_care_medication_columns',MEDICATION_DOSES_TABLE='weight_care_medication_doses',MEDICATION_COLUMNS_DEMO_KEY='weight-care-medication-columns-preview-v1',MEDICATION_DOSES_DEMO_KEY='weight-care-medication-doses-preview-v1';
+let medicationCustomColumns=[],medicationDoses=[];
+const medicationColumns=()=>[{id:'ursodiol',name:'우루사',builtin:true},{id:'diabetes',name:'당뇨약',builtin:true},...medicationCustomColumns];
+const medicationValue=(row,column)=>column.builtin?!!row[column.id]:!!medicationDoses.find(d=>d.recorded_on===row.recorded_on&&d.medication_id===column.id)?.completed;
+async function medicationReadExtras(owner){
+ if(owner==='preview')return {columns:JSON.parse(localStorage.getItem(MEDICATION_COLUMNS_DEMO_KEY)||'[]'),doses:JSON.parse(localStorage.getItem(MEDICATION_DOSES_DEMO_KEY)||'[]')};
+ const results=await Promise.all([db.from(MEDICATION_COLUMNS_TABLE).select('id,name,created_at').eq('user_id',owner).order('created_at').order('id'),db.from(MEDICATION_DOSES_TABLE).select('recorded_on,medication_id,completed').eq('user_id',owner)]);
+ const error=results.find(r=>r.error)?.error;if(error)throw error;
+ return {columns:results[0].data||[],doses:results[1].data||[]};
+}
 const medicationIdentity=()=>preview?'preview':uid;
 const medicationBlank=(start,count)=>Array.from({length:count},(_,i)=>({recorded_on:bpShift(start,i),ursodiol:false,diabetes:false}));
 function medicationRender(){
- const today=bpToday();
+ const today=bpToday(),columns=medicationColumns(),compact=columns.length>=3;
+ const table=$('medicationTable');table.classList.toggle('compact',compact);
+ table.style.setProperty('--medication-date-width',Math.max(16,Math.round(100/(columns.length+1)))+'%');
+ table.style.setProperty('--medication-min-width',columns.length>=4?(88+columns.length*64)+'px':'0px');
+ $('medicationScrollHint').classList.toggle('hidden',columns.length<4);
+ $('medicationHead').innerHTML='<th scope="col">날짜</th>'+columns.map(c=>'<th scope="col">'+esc(c.name)+'</th>').join('');
+ $('medicationColumnAdd').disabled=!medicationReady||medicationBusy;
+ $('medicationColumnName').disabled=!medicationReady||medicationBusy;
  $('medicationPeriod').textContent=medicationRows.length?`${medicationRows[0].recorded_on} ~ ${medicationRows.at(-1).recorded_on} · ${medicationRows.length}일`:'';
  $('medicationRows').innerHTML=medicationRows.map(row=>{
   const day=row.recorded_on,label=day.slice(5).replace('-','/')+' ('+['일','월','화','수','목','금','토'][date(day).getDay()]+')';
-  return `<tr class="${day===today?'medication-today':''}"><th scope="row" class="medication-date">${label}${day===today?'<small>오늘</small>':''}</th>`+['ursodiol','diabetes'].map(key=>`<td><button type="button" class="medication-check${row[key]?' done':''}" data-medication-date="${day}" data-medication-key="${key}" aria-label="${day} ${key==='ursodiol'?'우루사':'당뇨약'} 복용" aria-pressed="${!!row[key]}" ${!medicationReady||medicationBusy?'disabled':''}>${row[key]?'완료':'-'}</button></td>`).join('')+'</tr>';
+  return `<tr class="${day===today?'medication-today':''}"><th scope="row" class="medication-date">${label}${day===today?'<small>오늘</small>':''}</th>`+columns.map(column=>{const done=medicationValue(row,column);return `<td><button type="button" class="medication-check${done?' done':''}" data-medication-date="${day}" data-medication-key="${esc(column.id)}" aria-label="${day} ${esc(column.name)} 복용" aria-pressed="${done}" ${!medicationReady||medicationBusy?'disabled':''}>${done?'완료':'-'}</button></td>`;}).join('')+'</tr>';
  }).join('');
  $('medicationAdd').disabled=!medicationReady||medicationBusy;
 }
@@ -465,29 +486,38 @@ async function medicationInsert(owner,rows){
 async function medicationLoad(){
  if(medicationBusy)return;
  const owner=medicationIdentity(),req=++medicationRequest;
- medicationOwner=owner;medicationReady=false;medicationRows=[];medicationRender();$('medicationRetry').classList.add('hidden');
+ medicationOwner=owner;medicationReady=false;medicationRows=[];medicationCustomColumns=[];medicationDoses=[];medicationRender();$('medicationRetry').classList.add('hidden');
  if(!owner){$('medicationStatus').textContent='로그인 후 복약 기록을 확인하세요.';return;}
  $('medicationStatus').textContent='복약 기록 불러오는 중...';
  try{
-  let rows=await medicationRead(owner);
+  let [rows,extras]=await Promise.all([medicationRead(owner),medicationReadExtras(owner)]);
   if(req!==medicationRequest||owner!==medicationIdentity())return;
   if(!rows.length){await medicationInsert(owner,medicationBlank(MEDICATION_START,15));rows=await medicationRead(owner);}
   if(req!==medicationRequest||owner!==medicationIdentity())return;
-  medicationRows=rows;medicationReady=true;
+  medicationRows=rows;medicationCustomColumns=extras.columns;medicationDoses=extras.doses;medicationReady=true;
   $('medicationStatus').textContent=owner==='preview'?'체험 모드 · 이 기기에만 저장됩니다.':'로그인 계정에 자동 저장됩니다.';
  }catch(e){if(req!==medicationRequest)return;$('medicationStatus').textContent='복약 기록을 불러오지 못했습니다. '+e.message;$('medicationRetry').classList.remove('hidden');}
  if(req===medicationRequest)medicationRender();
 }
 async function medicationChange(day,key){
- if(!medicationReady||medicationBusy||!['ursodiol','diabetes'].includes(key))return;
+ const column=medicationColumns().find(c=>c.id===key);
+ if(!medicationReady||medicationBusy||!column)return;
  const owner=medicationOwner,req=medicationRequest,row=medicationRows.find(r=>r.recorded_on===day);
  if(!row||owner!==medicationIdentity())return;
- const value=!row[key];medicationBusy=true;medicationRender();$('medicationStatus').textContent='저장 중...';
+ const value=!medicationValue(row,column);medicationBusy=true;medicationRender();$('medicationStatus').textContent='저장 중...';
  try{
-  if(owner==='preview'){const rows=await medicationRead(owner),found=rows.find(r=>r.recorded_on===day);if(!found)throw Error('날짜를 다시 불러와 주세요.');found[key]=value;localStorage.setItem(MEDICATION_DEMO_KEY,JSON.stringify(rows));}
-  else{const {error}=await db.from(MEDICATION_TABLE).update({[key]:value,updated_at:new Date().toISOString()}).eq('user_id',owner).eq('recorded_on',day).select('recorded_on').single();if(error)throw error;}
+  if(column.builtin&&owner==='preview'){const rows=await medicationRead(owner),found=rows.find(r=>r.recorded_on===day);if(!found)throw Error('날짜를 다시 불러와 주세요.');found[key]=value;localStorage.setItem(MEDICATION_DEMO_KEY,JSON.stringify(rows));}
+  else if(column.builtin){const {error}=await db.from(MEDICATION_TABLE).update({[key]:value,updated_at:new Date().toISOString()}).eq('user_id',owner).eq('recorded_on',day).select('recorded_on').single();if(error)throw error;}
+  else if(owner==='preview'){
+   const doses=JSON.parse(localStorage.getItem(MEDICATION_DOSES_DEMO_KEY)||'[]').filter(d=>d.recorded_on!==day||d.medication_id!==key);
+   doses.push({recorded_on:day,medication_id:key,completed:value});localStorage.setItem(MEDICATION_DOSES_DEMO_KEY,JSON.stringify(doses));
+  }else{
+   const {error}=await db.from(MEDICATION_DOSES_TABLE).upsert({user_id:owner,recorded_on:day,medication_id:key,completed:value,updated_at:new Date().toISOString()},{onConflict:'user_id,recorded_on,medication_id'});if(error)throw error;
+  }
   if(req!==medicationRequest||owner!==medicationIdentity())return;
-  row[key]=value;$('medicationStatus').textContent=`${day} ${key==='ursodiol'?'우루사':'당뇨약'} · ${value?'완료':'-'} 저장됨`;
+  if(column.builtin)row[key]=value;
+  else medicationDoses=medicationDoses.filter(d=>d.recorded_on!==day||d.medication_id!==key).concat({recorded_on:day,medication_id:key,completed:value});
+  $('medicationStatus').textContent=`${day} ${column.name} · ${value?'완료':'-'} 저장됨`;
  }catch(e){if(req===medicationRequest)$('medicationStatus').textContent='저장 실패 · 다시 눌러 주세요. '+e.message;}
  finally{medicationBusy=false;if(req===medicationRequest)medicationRender();}
 }
@@ -504,6 +534,29 @@ $('medicationAdd').onclick=async()=>{
  }catch(e){if(req===medicationRequest)$('medicationStatus').textContent='추가 실패 · 다시 눌러 주세요. '+e.message;}
  finally{medicationBusy=false;if(req===medicationRequest)medicationRender();}
 };
-new MutationObserver(()=>{if($('app').classList.contains('hidden')||medicationOwner&&medicationOwner!==medicationIdentity()){medicationRequest++;medicationRows=[];medicationOwner=null;medicationReady=false;medicationRender();$('medicationStatus').textContent='로그인 후 복약 기록을 확인하세요.';}}).observe($('app'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if($('app').classList.contains('hidden')||medicationOwner&&medicationOwner!==medicationIdentity()){medicationRequest++;medicationRows=[];medicationCustomColumns=[];medicationDoses=[];medicationOwner=null;medicationReady=false;medicationRender();$('medicationStatus').textContent='로그인 후 복약 기록을 확인하세요.';}}).observe($('app'),{attributes:true,attributeFilter:['class']});
+
+$('medicationColumnForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!medicationReady||medicationBusy||medicationOwner!==medicationIdentity())return;
+ const input=$('medicationColumnName'),name=input.value.trim().replace(/\s+/g,' ');
+ if(!name||name.length>40){$('medicationStatus').textContent='약 이름을 1~40자로 입력하세요.';return;}
+ if(medicationColumns().some(c=>c.name.toLocaleLowerCase()===name.toLocaleLowerCase())){$('medicationStatus').textContent='이미 있는 약 이름입니다.';input.focus();return;}
+ const owner=medicationOwner,req=medicationRequest;
+ medicationBusy=true;medicationRender();$('medicationStatus').textContent='약 추가 중...';
+ try{
+  if(owner==='preview'){
+   const columns=JSON.parse(localStorage.getItem(MEDICATION_COLUMNS_DEMO_KEY)||'[]');
+   if(columns.some(c=>c.name===name))throw Error('이미 있는 약 이름입니다. 다시 불러와 주세요.');
+   columns.push({id:crypto.randomUUID(),name});localStorage.setItem(MEDICATION_COLUMNS_DEMO_KEY,JSON.stringify(columns));
+  }else{
+   const {error}=await db.from(MEDICATION_COLUMNS_TABLE).insert({user_id:owner,name});if(error)throw error;
+  }
+  const extras=await medicationReadExtras(owner);
+  if(req!==medicationRequest||owner!==medicationIdentity())return;
+  medicationCustomColumns=extras.columns;medicationDoses=extras.doses;input.value='';$('medicationStatus').textContent=name+' 열 추가 완료';
+ }catch(e){if(req===medicationRequest)$('medicationStatus').textContent='약 추가 실패 · '+e.message;}
+ finally{medicationBusy=false;if(req===medicationRequest)medicationRender();}
+};
 // End medication records.
 </script></body></html>
