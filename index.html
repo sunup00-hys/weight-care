@@ -15,6 +15,8 @@
 .health-hero{background:linear-gradient(135deg,#f3f0ff,#edf5ff)}#healthPanel p,#healthPanel li{line-height:1.75;font-size:15px}#healthPanel label{font-size:15px}.health-list{padding-left:22px}.health-list li,.health-question-list li{margin:9px 0}.health-table-wrap{overflow-x:auto;margin:12px 0 22px}.health-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}.health-table th,.health-table td{border-bottom:1px solid #e0e6f1;padding:12px 10px;text-align:left;vertical-align:top;min-width:115px}.health-table thead th{background:#f2f5fc;color:#405278;font-weight:750}.health-table tbody th{min-width:155px}.health-table td:last-child{min-width:220px}.health-document{padding:16px 0;border-bottom:1px solid #e0e6f1}.health-document img{display:block;max-width:100%;height:auto;border-radius:12px;margin:15px auto}.health-image-dialog{width:95vw;max-width:1500px;border:0;border-radius:15px;padding:16px}.health-image-dialog::backdrop{background:#111a30cc}.health-image-scroll{overflow:auto;max-height:80vh}.health-image-scroll img{max-width:100%;height:auto;display:block;margin:auto}.health-image-scroll img.natural{max-width:none}#healthSnapshot .stat b{font-size:25px}#healthPanel h3{font-size:17px;margin-top:24px}.health-question-list{padding-left:25px}
 @media print{#healthNotes{display:none!important}#healthNotesPrint{display:block!important;white-space:pre-wrap;border:1px solid #ddd;padding:12px;min-height:90px}header,.global-visibility,.chart-switch,.footer,.health-tools,#previewBanner,#weightPanel,#bpPanel,#sleepPanel,#healthImageDialog{display:none!important}body,:root{background:white;color:#111}.wrap{max-width:none;padding:0}#app,#healthPanel,#healthContent{display:block!important}.card{box-shadow:none;border:1px solid #ccc;break-inside:auto;padding:14px;margin:10px 0}.health-table-wrap{overflow:visible}.health-table{font-size:10px}.health-table th,.health-table td{min-width:0!important;padding:6px}.health-document img{max-width:100%;max-height:95vh;object-fit:contain}.health-document{break-inside:avoid}#healthNotes{height:auto;min-height:160px;overflow:visible}.health-hero{background:white}#healthStatus{display:none}#healthPanel p,#healthPanel li{font-size:11px}#healthLiverGraph{max-width:550px;margin:auto}.health-table thead{display:table-header-group}}
 
+
+.medication-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}.medication-table th,.medication-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #e7eaf2}.medication-table thead th{background:#f2f5fc;padding:12px 6px}.medication-table th:first-child{width:40%}.medication-table tbody th{font-weight:600}.medication-table tr.medication-today{background:#f0f5ff}.medication-check{min-height:44px;width:100%;max-width:105px;background:#f3f5f9;color:#68758d;border:1px solid #dce3ee;font-size:15px}.medication-check.done{background:#e2f4eb;color:#176344;border-color:#abd9c2}.medication-check:focus-visible{outline:3px solid #5479d4;outline-offset:2px}#medicationStatus{min-height:24px;font-size:14px;margin:10px 0}.medication-date small{display:block;font-size:14px}.medication-footer{display:flex;justify-content:center;margin-top:16px}
 </style></head><body><main class="wrap"><header><div><div class="eyebrow">WEIGHT CARE · OUR JOURNEY</div><h1>우리 둘의 건강 기록 🌿</h1><small>매일의 작은 변화, 함께 쌓아가기</small></div><button class="secondary hidden" id="logout">로그아웃</button></header>
 <div class="actions" style="margin-bottom:16px"><a href="./growth.html" style="display:inline-block;text-decoration:none;border-radius:12px;padding:11px 15px;background:#eef1fa;color:#43516c;font-weight:700">🌱 서준 · 채원 성장 기록 ↗</a></div><section class="card" id="auth"><h2>안전하게 로그인</h2><p class="muted">아이디 sunup00으로 로그인하면 기록이 기기 간 동기화됩니다. 부부가 동일한 기록을 보려면 현재는 같은 로그인 계정을 사용해야 합니다.</p><form id="loginForm"><label>아이디</label><input id="email" type="text" autocomplete="username" value="sunup00" required><label>비밀번호</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button type="submit">로그인</button><button type="button" class="secondary" id="signup">새 계정 만들기</button><button type="button" class="secondary" id="resetPassword">비밀번호 재설정 메일</button><button type="button" id="preview">비밀번호 없이 먼저 체험하기</button></div></form><div id="authMsg" class="notice hidden"></div><form id="recoveryForm" class="hidden"><label>새 비밀번호</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button type="submit">새 비밀번호 저장</button></div></form></section>
 <div id="app" class="hidden"><div class="global-visibility"><strong id="wifeVisibilityStatus">아내 기록 표시 중</strong><button type="button" class="secondary" id="toggleWife" aria-pressed="false">아내 내용 숨기기</button></div><div id="previewBanner" class="notice warn hidden"><strong>체험 모드 · 이 기기에서만 저장</strong><div>실제 Supabase 기록은 불러오거나 변경하지 않습니다. 이 브라우저의 체험 기록은 다른 기기와 동기화되지 않습니다.</div><div class="actions"><button type="button" class="secondary" id="exitPreview">체험 종료 · 로그인 화면</button></div></div><div class="chart-switch" role="tablist" aria-label="건강 기록 탭"><button type="button" id="weightTab" role="tab" aria-selected="true" aria-controls="weightPanel" class="selected">체중 · 투약</button><button type="button" id="bpTab" role="tab" aria-selected="false" aria-controls="bpPanel">혈압 · 맥박</button><button type="button" id="sleepTab" role="tab" aria-selected="false" aria-controls="sleepPanel">수면 · 양압기</button><button type="button" id="healthTab" role="tab" aria-selected="false" aria-controls="healthPanel">건강관리</button></div>
@@ -35,6 +37,16 @@
 <section class="card"><h2>MyAir · 첨부 양압기 대조 기록</h2><p class="graph-note">MyAir 원본은 유지합니다. 같은 표시일의 값은 원본을 우선하고, 원본에 없는 날의 첨부 수치를 추가해 그래프에 반영합니다. 양압기만 있는 날에는 워치 수면을 만들어 넣지 않습니다. 막대만 있는 수치는 ‘확인 필요’로 남깁니다.</p><div id="sleepMyair" class="history"></div></section>
 </div>
 <div id="healthPanel" class="hidden" role="tabpanel" aria-labelledby="healthTab">
+<section class="card" id="medicationCard" aria-labelledby="medicationTitle">
+<h2 id="medicationTitle">매일 복약 체크</h2>
+<p class="graph-note">버튼을 누르면 - / 완료로 바뀌고 자동 저장됩니다.</p>
+<p id="medicationPeriod" class="graph-note"></p>
+<table class="medication-table"><thead><tr><th scope="col">날짜</th><th scope="col">우루사</th><th scope="col">당뇨약</th></tr></thead><tbody id="medicationRows"></tbody></table>
+<div class="medication-footer"><button type="button" id="medicationAdd" disabled>10일 추가</button></div>
+<p id="medicationStatus" role="status" aria-live="polite">복약 기록을 불러옵니다.</p>
+<button type="button" id="medicationRetry" class="secondary hidden">다시 불러오기</button>
+</section>
+
 <section class="card health-hero"><div class="eyebrow">HEALTH REVIEW · CONSULTATION</div><h2>건강관리 · 의사 면담 자료</h2><p>검사 추이와 복약 이력을 확인하고, 진료 때 질문과 메모를 함께 보세요.</p><div class="actions health-tools"><button type="button" id="healthPrint">면담 자료 인쇄 / PDF</button><button type="button" class="secondary" id="healthReload">최신 기록 불러오기</button></div><div id="healthStatus" class="notice" role="status" aria-live="polite">건강관리 탭을 열면 자료를 불러옵니다.</div><p class="graph-note">개인 검사·약물·이미지는 로그인 계정에 저장된 자료를 조회합니다. 대화 요약과 검사 원본을 구분하고, 확인되지 않은 값은 빈칸이나 확인 필요로 남깁니다.</p></section>
 <div id="healthContent" class="hidden">
 <section class="card"><h2>면담 시 먼저 전달할 내용</h2><div id="healthSummary"></div><div class="grid" id="healthSnapshot"></div></section>
@@ -355,7 +367,7 @@ const sleepDurationLabel=r=>r.watch_sleep_minutes!=null?'워치 실제 수면':s
 const sleepHours=m=>m==null?'미확인':Math.floor(m/60)+'시간 '+Math.round(m%60)+'분';
 const sleepAvg=arr=>arr.length?arr.reduce((a,b)=>a+Number(b),0)/arr.length:null;
 const sleepKnown=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v));
-function healthTab(name){for(const [tab,panel,on] of [['weightTab','weightPanel',name==='weight'],['bpTab','bpPanel',name==='bp'],['sleepTab','sleepPanel',name==='sleep'],['healthTab','healthPanel',name==='health']]){$(panel).classList.toggle('hidden',!on);$(tab).classList.toggle('selected',on);$(tab).setAttribute('aria-selected',String(on))}if(name==='bp')bpLoad();if(name==='sleep')sleepLoad();if(name==='health'&&(!healthReady||healthOwner!==(preview?'preview':uid)))healthLoad()}
+function healthTab(name){for(const [tab,panel,on] of [['weightTab','weightPanel',name==='weight'],['bpTab','bpPanel',name==='bp'],['sleepTab','sleepPanel',name==='sleep'],['healthTab','healthPanel',name==='health']]){$(panel).classList.toggle('hidden',!on);$(tab).classList.toggle('selected',on);$(tab).setAttribute('aria-selected',String(on))}if(name==='bp')bpLoad();if(name==='sleep')sleepLoad();if(name==='health')medicationLoad();if(name==='health'&&(!healthReady||healthOwner!==(preview?'preview':uid)))healthLoad()}
 $('weightTab').onclick=()=>healthTab('weight');$('bpTab').onclick=()=>healthTab('bp');$('sleepTab').onclick=()=>healthTab('sleep');
 function sleepReset(){$('sleepForm').reset();$('sleepDate').value=bpToday();$('sleepDate').max=bpToday();$('sleepChartEnd').value=bpToday();$('sleepChartEnd').max=bpToday()}
 function sleepCpapInput(){const day=$('sleepDate').value,h=$('sleepCpapHours').value,m=$('sleepCpapMinutes').value,a=$('sleepAhi').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>bpToday())throw Error('날짜를 확인해 주세요.');if(h===''&&m==='')throw Error('사용시간을 입력해 주세요.');if(h!==''&&(!Number.isInteger(Number(h))||Number(h)<0||Number(h)>23)||m!==''&&(!Number.isInteger(Number(m))||Number(m)<0||Number(m)>59))throw Error('사용시간은 0~23시간 59분으로 입력하세요.');const minutes=Number(h||0)*60+Number(m||0),ahi=a===''?null:Number(a);if(ahi!==null&&(!Number.isFinite(ahi)||ahi<0||ahi>200))throw Error('AHI는 0~200 사이로 입력하세요.');if(minutes===0&&ahi!==null)throw Error('미사용일은 AHI를 비워두세요.');return {recorded_on:day,cpap_used:minutes>0,cpap_minutes:minutes,ahi}}
@@ -421,4 +433,77 @@ $('healthNotesForm').onsubmit=async e=>{e.preventDefault();if(!healthReady||heal
 new MutationObserver(()=>{if($('app').classList.contains('hidden')){healthRequest++;healthOwner=null;healthClear();$('healthPanel').classList.add('hidden');$('healthTab').classList.remove('selected');$('healthTab').setAttribute('aria-selected','false')}}).observe($('app'),{attributes:true,attributeFilter:['class']});
 
 initCloud();
+
+// Medication records are isolated from all existing health and MyAir records.
+const MEDICATION_TABLE='weight_care_medication_checks',MEDICATION_DEMO_KEY='weight-care-medication-preview-v1',MEDICATION_START='2026-12-01';
+let medicationRows=[],medicationOwner=null,medicationReady=false,medicationBusy=false,medicationRequest=0;
+const medicationIdentity=()=>preview?'preview':uid;
+const medicationBlank=(start,count)=>Array.from({length:count},(_,i)=>({recorded_on:bpShift(start,i),ursodiol:false,diabetes:false}));
+function medicationRender(){
+ const today=bpToday();
+ $('medicationPeriod').textContent=medicationRows.length?`${medicationRows[0].recorded_on} ~ ${medicationRows.at(-1).recorded_on} · ${medicationRows.length}일`:'';
+ $('medicationRows').innerHTML=medicationRows.map(row=>{
+  const day=row.recorded_on,label=day.slice(5).replace('-','/')+' ('+['일','월','화','수','목','금','토'][date(day).getDay()]+')';
+  return `<tr class="${day===today?'medication-today':''}"><th scope="row" class="medication-date">${label}${day===today?'<small>오늘</small>':''}</th>`+['ursodiol','diabetes'].map(key=>`<td><button type="button" class="medication-check${row[key]?' done':''}" data-medication-date="${day}" data-medication-key="${key}" aria-label="${day} ${key==='ursodiol'?'우루사':'당뇨약'} 복용" aria-pressed="${!!row[key]}" ${!medicationReady||medicationBusy?'disabled':''}>${row[key]?'완료':'-'}</button></td>`).join('')+'</tr>';
+ }).join('');
+ $('medicationAdd').disabled=!medicationReady||medicationBusy;
+}
+async function medicationRead(owner){
+ let rows;
+ if(owner==='preview')rows=JSON.parse(localStorage.getItem(MEDICATION_DEMO_KEY)||'[]');
+ else{const {data,error}=await db.from(MEDICATION_TABLE).select('recorded_on,ursodiol,diabetes').eq('user_id',owner).order('recorded_on');if(error)throw error;rows=data||[];}
+ return rows.sort((a,b)=>a.recorded_on.localeCompare(b.recorded_on));
+}
+async function medicationInsert(owner,rows){
+ if(owner==='preview'){
+  const current=await medicationRead(owner),known=new Set(current.map(r=>r.recorded_on));
+  localStorage.setItem(MEDICATION_DEMO_KEY,JSON.stringify(current.concat(rows.filter(r=>!known.has(r.recorded_on)))));
+ }else{
+  const {error}=await db.from(MEDICATION_TABLE).upsert(rows.map(row=>({...row,user_id:owner})),{onConflict:'user_id,recorded_on',ignoreDuplicates:true});if(error)throw error;
+ }
+}
+async function medicationLoad(){
+ if(medicationBusy)return;
+ const owner=medicationIdentity(),req=++medicationRequest;
+ medicationOwner=owner;medicationReady=false;medicationRows=[];medicationRender();$('medicationRetry').classList.add('hidden');
+ if(!owner){$('medicationStatus').textContent='로그인 후 복약 기록을 확인하세요.';return;}
+ $('medicationStatus').textContent='복약 기록 불러오는 중...';
+ try{
+  let rows=await medicationRead(owner);
+  if(req!==medicationRequest||owner!==medicationIdentity())return;
+  if(!rows.length){await medicationInsert(owner,medicationBlank(MEDICATION_START,15));rows=await medicationRead(owner);}
+  if(req!==medicationRequest||owner!==medicationIdentity())return;
+  medicationRows=rows;medicationReady=true;
+  $('medicationStatus').textContent=owner==='preview'?'체험 모드 · 이 기기에만 저장됩니다.':'로그인 계정에 자동 저장됩니다.';
+ }catch(e){if(req!==medicationRequest)return;$('medicationStatus').textContent='복약 기록을 불러오지 못했습니다. '+e.message;$('medicationRetry').classList.remove('hidden');}
+ if(req===medicationRequest)medicationRender();
+}
+async function medicationChange(day,key){
+ if(!medicationReady||medicationBusy||!['ursodiol','diabetes'].includes(key))return;
+ const owner=medicationOwner,req=medicationRequest,row=medicationRows.find(r=>r.recorded_on===day);
+ if(!row||owner!==medicationIdentity())return;
+ const value=!row[key];medicationBusy=true;medicationRender();$('medicationStatus').textContent='저장 중...';
+ try{
+  if(owner==='preview'){const rows=await medicationRead(owner),found=rows.find(r=>r.recorded_on===day);if(!found)throw Error('날짜를 다시 불러와 주세요.');found[key]=value;localStorage.setItem(MEDICATION_DEMO_KEY,JSON.stringify(rows));}
+  else{const {error}=await db.from(MEDICATION_TABLE).update({[key]:value,updated_at:new Date().toISOString()}).eq('user_id',owner).eq('recorded_on',day).select('recorded_on').single();if(error)throw error;}
+  if(req!==medicationRequest||owner!==medicationIdentity())return;
+  row[key]=value;$('medicationStatus').textContent=`${day} ${key==='ursodiol'?'우루사':'당뇨약'} · ${value?'완료':'-'} 저장됨`;
+ }catch(e){if(req===medicationRequest)$('medicationStatus').textContent='저장 실패 · 다시 눌러 주세요. '+e.message;}
+ finally{medicationBusy=false;if(req===medicationRequest)medicationRender();}
+}
+$('medicationRows').onclick=e=>{const b=e.target.closest('[data-medication-date]');if(b&&!b.disabled)medicationChange(b.dataset.medicationDate,b.dataset.medicationKey);};
+$('medicationRetry').onclick=medicationLoad;
+$('medicationAdd').onclick=async()=>{
+ if(!medicationReady||medicationBusy||medicationOwner!==medicationIdentity())return;
+ const owner=medicationOwner,req=medicationRequest,start=bpShift(medicationRows.at(-1).recorded_on,1);
+ medicationBusy=true;medicationRender();$('medicationStatus').textContent='10일 추가 중...';
+ try{
+  await medicationInsert(owner,medicationBlank(start,10));const rows=await medicationRead(owner);
+  if(req!==medicationRequest||owner!==medicationIdentity())return;
+  medicationRows=rows;$('medicationStatus').textContent=`${start} ~ ${bpShift(start,9)} · 10일 추가 완료`;
+ }catch(e){if(req===medicationRequest)$('medicationStatus').textContent='추가 실패 · 다시 눌러 주세요. '+e.message;}
+ finally{medicationBusy=false;if(req===medicationRequest)medicationRender();}
+};
+new MutationObserver(()=>{if($('app').classList.contains('hidden')||medicationOwner&&medicationOwner!==medicationIdentity()){medicationRequest++;medicationRows=[];medicationOwner=null;medicationReady=false;medicationRender();$('medicationStatus').textContent='로그인 후 복약 기록을 확인하세요.';}}).observe($('app'),{attributes:true,attributeFilter:['class']});
+// End medication records.
 </script></body></html>
