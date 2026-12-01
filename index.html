@@ -330,7 +330,24 @@ function bpSetTab(active){$('bpPanel').classList.toggle('hidden',!active);$('wei
 $('bpTab').onclick=()=>bpSetTab(true);$('weightTab').onclick=()=>bpSetTab(false);
 async function bpLoad(){const owner=preview?'preview':uid,request=++bpRequest;bpOwner=owner;bpRows=[];bpReady=false;bpRender();if(!owner){$('bpStatus').textContent='로그인 후 혈압 기록을 불러올 수 있습니다.';return}try{let rows;if(preview){rows=JSON.parse(localStorage.getItem(BP_DEMO_KEY)||'[]')}else{const {data,error}=await db.from(BP_TABLE).select('*').eq('user_id',owner).eq('person','husband').order('recorded_on');if(error)throw error;rows=data}if(request!==bpRequest||owner!==(preview?'preview':uid))return;bpRows=rows.map(r=>({...r,measurement_session:bpSessionOf(r)}));bpReady=true;$('bpStatus').textContent=preview?'체험 모드 · 혈압 기록은 이 기기에만 저장됩니다.':'로그인 계정에 혈압 기록을 별도로 저장하고 기기 간 동기화합니다.';bpRender()}catch(e){if(request!==bpRequest)return;$('bpStatus').textContent='혈압 기록 불러오기 실패 · 혈압 탭을 다시 눌러 재시도하세요. '+e.message}finally{$('bpSave').disabled=bpBusy||!bpReady}}
 function bpValid(row){return ['morning','bedtime'].includes(row.measurement_session)&&/^\d{4}-\d{2}-\d{2}$/.test(row.recorded_on)&&row.recorded_on<=bpToday()&&Number.isInteger(row.systolic)&&row.systolic>=40&&row.systolic<=300&&Number.isInteger(row.diastolic)&&row.diastolic>=20&&row.diastolic<=200&&row.systolic>row.diastolic&&Number.isInteger(row.pulse)&&row.pulse>=20&&row.pulse<=250}
-$('bpDate').value=bpToday();$('bpDate').max=bpToday();
+// Validate against the current Korean date at save time, never a stale HTML max.
+$('bpDate').value=bpToday();
+let bpCalendarDay=bpToday();
+function bpRefreshCalendar(){
+ const today=bpToday(),previous=bpCalendarDay;
+ bpCalendarDay=today;
+ $('bpDate').removeAttribute('max');
+ if(today===previous)return;
+ const empty=['bpSys','bpDia','bpPulse'].every(id=>$(id).value==='');
+ if(empty&&$('bpDate').value===previous)$('bpDate').value=today;
+ if(bpReady)bpRender();
+}
+bpRefreshCalendar();
+window.addEventListener('focus',bpRefreshCalendar);
+window.addEventListener('pageshow',bpRefreshCalendar);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bpRefreshCalendar()});
+$('bpForm').addEventListener('focusin',bpRefreshCalendar);
+setInterval(bpRefreshCalendar,60000);
 $('bpForm').onsubmit=async e=>{e.preventDefault();if(bpBusy||!bpReady)return;const owner=preview?'preview':uid;if(owner!==bpOwner)return;const row={person:'husband',recorded_on:$('bpDate').value,measurement_session:$('bpSession').value,systolic:Number($('bpSys').value),diastolic:Number($('bpDia').value),pulse:Number($('bpPulse').value)};if(!bpValid(row)){$('bpSaveMsg').textContent='날짜와 수치를 확인하세요. 최고혈압은 최저혈압보다 커야 합니다.';return}if(bpRows.some(r=>bpMatches(r,row))&&!confirm(nice(row.recorded_on)+' '+bpSessionLabel(row.measurement_session)+' 혈압 기록을 입력한 수치로 수정할까요?'))return;bpBusy=true;$('bpSave').disabled=true;try{if(preview){const next=bpRows.filter(r=>!bpMatches(r,row)).concat(row);localStorage.setItem(BP_DEMO_KEY,JSON.stringify(next))}else{const {error}=await db.from(BP_TABLE).upsert({...row,user_id:owner},{onConflict:'user_id,person,recorded_on,measurement_session'});if(error)throw error}bpSetSession(row.measurement_session);await bpLoad();$('bpSaveMsg').textContent=bpSessionLabel(row.measurement_session)+' 저장 완료 ✓'}catch(e){$('bpSaveMsg').textContent='저장 실패 · '+e.message}finally{bpBusy=false;$('bpSave').disabled=!bpReady}};
 $('bpHistory').onclick=async e=>{const edit=e.target.closest('[data-bp-edit]'),del=e.target.closest('[data-bp-delete]');const day=edit?.dataset.bpEdit||del?.dataset.bpDelete;const session=(edit||del)?.dataset.bpSession;if(!day||!['morning','bedtime'].includes(session)||bpBusy||!bpReady)return;const match=r=>r.recorded_on===day&&bpSessionOf(r)===session;if(edit){const row=bpRows.find(match);if(!row)return;$('bpSession').value=session;$('bpDate').value=day;$('bpSys').value=row.systolic;$('bpDia').value=row.diastolic;$('bpPulse').value=row.pulse;$('bpSaveMsg').textContent='수정 후 혈압 저장을 눌러주세요.';$('bpForm').scrollIntoView({behavior:'smooth',block:'start'});return}if(!confirm(nice(day)+' '+bpSessionLabel(session)+' 혈압 기록만 삭제할까요?'))return;const owner=preview?'preview':uid;if(owner!==bpOwner)return;bpBusy=true;$('bpSave').disabled=true;try{if(preview)localStorage.setItem(BP_DEMO_KEY,JSON.stringify(bpRows.filter(r=>!match(r))));else{const {error}=await db.from(BP_TABLE).delete().eq('user_id',owner).eq('person','husband').eq('recorded_on',day).eq('measurement_session',session);if(error)throw error}await bpLoad()}catch(e){$('bpSaveMsg').textContent='삭제 실패 · '+e.message}finally{bpBusy=false;$('bpSave').disabled=!bpReady}};
 function bpSetSession(session){bpSession=session;bpSelected('bpMorning',session==='morning');bpSelected('bpBedtime',session==='bedtime');bpRender()}
