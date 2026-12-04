@@ -219,24 +219,25 @@ function renderMarkerNotes(notes,L,R,T,B){
  return layoutMarkerNotes(notes,L,R,T,B).map(b=>'<g data-chart-note="'+b.note.day+'"><title>'+esc(b.note.text)+'</title><rect x="'+b.left+'" y="'+b.top+'" width="'+(b.right-b.left)+'" height="'+(b.bottom-b.top)+'" rx="3" fill="#14203a" opacity=".9"/><text x="'+b.x+'" y="'+b.y+'" transform="rotate(-90 '+b.x+' '+b.y+')" font-size="'+b.font+'" textLength="'+b.length+'" lengthAdjust="spacingAndGlyphs" font-weight="650" fill="'+b.note.color+'">'+esc(b.text)+'</text></g>').join('');
 }
 
-// A stable irregular sample keeps first/last values visible without labeling every point.
+// Even intervals show first/last values and intermediate values (20 points: 1,5,9,13,17,20).
 function chartSampleIndices(points,key=''){
- const n=points.length;if(!n)return [];if(n===1)return [0];const selected=[0,n-1],count=n>=12?3:n>=5?2:n>=4?1:0;
- const hash=text=>{let h=2166136261;for(const c of text){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
- for(let bin=0;bin<count;bin++){const a=1+Math.floor(bin*(n-2)/count),b=1+Math.floor((bin+1)*(n-2)/count);let best=a,rank=Infinity;for(let i=a;i<b;i++){const v=hash(key+'|'+String(points[i].day??points[i].title??i));if(v<rank){rank=v;best=i}}selected.push(best)}
- return [...new Set(selected)].sort((a,b)=>a-b);
+ const n=points.length;if(!n)return [];
+ const step=Math.max(1,Math.ceil((n-1)/5)),selected=[];
+ for(let i=0;i<n;i+=step)selected.push(i);
+ if(selected.at(-1)!==n-1)selected.push(n-1);
+ return selected;
 }
 function chartAxisStart(days,fallback){const first=days.filter(Boolean).slice().sort()[0];return first?bpShift(first,-1):fallback}
 function chartDecorate(root){
  if(typeof root==='string')root=$(root);const svg=root?.querySelector('svg');if(!svg)return;
  svg.querySelector('[data-value-labels]')?.remove();const ns='http://www.w3.org/2000/svg',groups=new Map(),height=Number(svg.viewBox.baseVal.height)||360,compact=height<250,L=compact?48:55,R=compact?450:475,T=compact?18:60,B=compact?145:273;
  for(const circle of svg.querySelectorAll('circle')){const title=circle.querySelector('title')?.textContent;if(!title)continue;const pair=title.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)(?=\s*·)/),last=title.match(/([+−-]?\d+(?:\.\d+)?)(?:\s*(kg|%|시간|회\/시간|U\/L|mmHg|회\/분))?$/);if(!pair&&!last)continue;const color=circle.getAttribute('stroke')||circle.getAttribute('fill')||'#e5edff',key=(circle.dataset.series||color)+(title.includes('BMI')?'BMI':''),p={x:Number(circle.getAttribute('cx')),y:Number(circle.getAttribute('cy')),label:pair?pair[1]+'/'+pair[2]:last[1]+(last[2]==='%'?'%':''),color,title};if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
- const candidates=[];for(const [key,points] of groups){for(const index of chartSampleIndices(points,key))candidates.push({...points[index],key,mandatory:index===0||index===points.length-1})}
+ const candidates=[];for(const [key,points] of groups){for(const index of chartSampleIndices(points,key))candidates.push({...points[index],key,index:index+1,mandatory:index===0||index===points.length-1})}
  candidates.sort((a,b)=>Number(b.mandatory)-Number(a.mandatory));const placed=[],g=document.createElementNS(ns,'g');g.setAttribute('data-value-labels','');g.setAttribute('pointer-events','none');
  for(const p of candidates){const font=compact?14:12.5,w=Math.max(24,p.label.length*font*.6)+8,h=font+6;let best=null,bestCost=Infinity;
- const offsets=[-17,23,-36,42,-55,61,-74,80];for(const dy of offsets)for(const dx of [0,w*.6,-w*.6]){const cx=Math.max(L+w/2,Math.min(R-w/2,p.x+dx)),cy=Math.max(T+h,Math.min(B-2,p.y+dy)),box={left:cx-w/2,right:cx+w/2,top:cy-h,bottom:cy+3};const overlap=placed.reduce((sum,b)=>sum+Math.max(0,Math.min(box.right,b.right)-Math.max(box.left,b.left))*Math.max(0,Math.min(box.bottom,b.bottom)-Math.max(box.top,b.top)),0),pointHits=[...groups.values()].flat().filter(q=>q.x>box.left-3&&q.x<box.right+3&&q.y>box.top-3&&q.y<box.bottom+3).length,cost=overlap*100+pointHits*300+Math.abs(dy)+Math.abs(dx)*.4;if(cost<bestCost){bestCost=cost;best={cx,cy,box,overlap}}}
- if(!best||!p.mandatory&&best.overlap>0)continue;placed.push(best.box);if(Math.abs(best.cy-p.y)>30||Math.abs(best.cx-p.x)>25){const line=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:p.x,y1:p.y,x2:best.cx,y2:best.cy-5,stroke:p.color,'stroke-opacity':'.5','stroke-width':'1'}))line.setAttribute(k,v);g.appendChild(line)}
- const text=document.createElementNS(ns,'text');for(const [k,v] of Object.entries({x:best.cx,y:best.cy,'text-anchor':'middle','font-size':font,'font-weight':'750',fill:p.color,stroke:'#14203a','stroke-width':'3','paint-order':'stroke','stroke-linejoin':'round','data-value-label':p.mandatory?'endpoint':'sample','data-label-series':p.key}))text.setAttribute(k,v);text.textContent=p.label;g.appendChild(text);
+ const offsets=[-17,23,-36,42,-55,61,-74,80,...Array.from({length:Math.max(1,Math.floor((B-T-h)/(h+4)))},(_,i)=>T+h+i*(h+4)-p.y)];for(const dy of offsets)for(const dx of [0,w*.6,-w*.6,w,-w,w*1.6,-w*1.6]){const cx=Math.max(L+w/2,Math.min(R-w/2,p.x+dx)),cy=Math.max(T+h,Math.min(B-2,p.y+dy)),box={left:cx-w/2,right:cx+w/2,top:cy-h,bottom:cy+3};const overlap=placed.reduce((sum,b)=>sum+Math.max(0,Math.min(box.right,b.right)-Math.max(box.left,b.left))*Math.max(0,Math.min(box.bottom,b.bottom)-Math.max(box.top,b.top)),0),pointHits=[...groups.values()].flat().filter(q=>q.x>box.left-3&&q.x<box.right+3&&q.y>box.top-3&&q.y<box.bottom+3).length,cost=overlap*1000000+pointHits*300+Math.abs(dy)+Math.abs(dx)*.4;if(cost<bestCost){bestCost=cost;best={cx,cy,box,overlap}}}
+ if(!best)continue;placed.push(best.box);if(Math.abs(best.cy-p.y)>30||Math.abs(best.cx-p.x)>25){const line=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:p.x,y1:p.y,x2:best.cx,y2:best.cy-5,stroke:p.color,'stroke-opacity':'.5','stroke-width':'1'}))line.setAttribute(k,v);g.appendChild(line)}
+ const text=document.createElementNS(ns,'text');for(const [k,v] of Object.entries({x:best.cx,y:best.cy,'text-anchor':'middle','font-size':font,'font-weight':'750',fill:p.color,stroke:'#14203a','stroke-width':'3','paint-order':'stroke','stroke-linejoin':'round','data-value-label':p.mandatory?'endpoint':'sample','data-label-series':p.key,'data-point-index':p.index}))text.setAttribute(k,v);text.textContent=p.label;g.appendChild(text);
  }
  svg.appendChild(g);
 }
