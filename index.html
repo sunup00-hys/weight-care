@@ -672,16 +672,25 @@ function summaryMetric(label,value,day){return '<div class="summary-value"><span
 function summaryHistory(rows,format){return rows.length?'<ul class="summary-history">'+rows.slice(-5).reverse().map(r=>'<li><time datetime="'+esc(r.recorded_on)+'">'+esc(nice(r.recorded_on))+'</time><div>'+format(r)+'</div></li>').join('')+'</ul>':summaryEmpty('선택한 기간에 기록이 없습니다.')}
 function summaryChart(series,start,end,label){
  start=chartAxisStart(series.flatMap(s=>s.points.map(p=>p.day)),start);
- const L=48,R=450,T=25,B=140,vals=series.filter(s=>!s.right).flatMap(s=>s.points.map(p=>p.value)),rv=series.filter(s=>s.right).flatMap(s=>s.points.map(p=>p.value));
+ const L=62,R=472,T=70,B=269,vals=series.filter(s=>!s.right).flatMap(s=>s.points.map(p=>p.value)),rv=series.filter(s=>s.right).flatMap(s=>s.points.map(p=>p.value));
  const range=values=>{if(!values.length)return [0,1];const lo=Math.min(...values),hi=Math.max(...values),pad=Math.max((hi-lo)*.2,hi*.04,.5);return [lo<0?lo-pad:Math.max(0,lo-pad),hi+pad]},[lo,hi]=range(vals),[rl,rh]=range(rv);
  const chartId='summary-'+Array.from(label).map(c=>c.codePointAt(0).toString(16)).join('-');
  const x=d=>L+(date(d)-date(start))/Math.max(86400000,date(end)-date(start))*(R-L),y=(v,right)=>B-(v-(right?rl:lo))/((right?rh:hi)-(right?rl:lo))*(B-T);
- let svg='<svg viewBox="0 0 500 205" role="img" aria-label="'+esc(label)+'"><defs><linearGradient id="summaryBg-'+chartId+'" x2="1" y2="1"><stop stop-color="#192c49"/><stop offset="1" stop-color="#181b37"/></linearGradient></defs><rect width="500" height="205" fill="url(#summaryBg-'+chartId+')"/>';
- for(let i=0;i<3;i++){const yy=T+(B-T)*i/2;svg+='<line x1="'+L+'" x2="'+R+'" y1="'+yy+'" y2="'+yy+'" stroke="#b7c9e8" opacity=".16"/>';if(vals.length)svg+='<text x="'+(L-7)+'" y="'+(yy+4)+'" text-anchor="end" font-size="13" fill="#b7c9e8">'+(hi-(hi-lo)*i/2).toFixed(1)+'</text>';if(rv.length)svg+='<text x="'+(R+7)+'" y="'+(yy+4)+'" font-size="13" fill="#f6aa85">'+(rh-(rh-rl)*i/2).toFixed(1)+'</text>'}
- for(const s of series){let prev=null;for(const p of s.points){const xx=x(p.day),yy=y(p.value,s.right);if(prev)svg+='<line x1="'+prev.x+'" y1="'+prev.y+'" x2="'+xx+'" y2="'+yy+'" stroke="'+s.color+'" stroke-width="2.6"/>';svg+='<circle cx="'+xx+'" cy="'+yy+'" r="3.5" fill="'+s.color+'"><title>'+esc(nice(p.day)+' · '+s.label+' '+p.value.toFixed(1)+(s.unit||''))+'</title></circle>';prev={x:xx,y:yy}}}
- if(!vals.length&&!rv.length)svg+='<text x="250" y="92" text-anchor="middle" font-size="15" fill="#c7d6ed">선택한 기간에 기록이 없습니다</text>';
- for(const [d,anchor] of [[start,'start'],[end,'end']])svg+='<text x="'+x(d)+'" y="171" text-anchor="'+anchor+'" font-size="14" fill="#b7c9e8">'+esc(d.slice(5).replace('-','/'))+'</text>';
- svg+='<text x="250" y="193" text-anchor="middle" font-size="13" fill="#b7c9e8">'+esc(label)+'</text></svg>';
+ const smooth=points=>{if(!points.length)return '';let path='M '+points[0][0]+' '+points[0][1];for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],mid=(a[0]+b[0])/2;path+=' C '+mid+' '+a[1]+' '+mid+' '+b[1]+' '+b[0]+' '+b[1]}return path};
+ let svg=bpShell(chartId,label);
+ svg+='<circle cx="455" cy="18" r="110" fill="#536cff" opacity=".07"/><circle cx="40" cy="350" r="120" fill="#ff719d" opacity=".05"/>';
+ svg+='<text x="'+L+'" y="51" font-size="11" fill="#b7c9e8">'+esc(series.find(s=>!s.right)?.unit||label)+'</text>';
+ if(rv.length)svg+='<text x="'+R+'" y="51" text-anchor="end" font-size="11" fill="#f6aa85">'+esc(series.find(s=>s.right)?.unit||'')+'</text>';
+ for(let i=0;i<=4;i++){const yy=T+(B-T)*i/4;svg+='<line x1="'+L+'" x2="'+R+'" y1="'+yy+'" y2="'+yy+'" stroke="#b7c9e8" stroke-opacity=".14" stroke-dasharray="4 6"/>';if(vals.length)svg+='<text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="#b7c9e8">'+(hi-(hi-lo)*i/4).toFixed(1)+'</text>';if(rv.length)svg+='<text x="'+(R+9)+'" y="'+(yy+4)+'" font-size="11" fill="#f6aa85">'+(rh-(rh-rl)*i/4).toFixed(1)+'</text>'}
+ const span=Math.max(1,Math.round((date(end)-date(start))/86400000)),tickCount=Math.min(6,span+1);
+ for(let i=0;i<tickCount;i++){const day=bpShift(start,Math.round(i*span/(tickCount-1))),xx=x(day);svg+='<line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="#b7c9e8" stroke-opacity=".09"/><text x="'+xx+'" y="293" text-anchor="middle" font-size="11" fill="#c0cce5">'+esc(day.slice(5).replace('-','/'))+'</text>'}
+ series.forEach((s,index)=>{
+  const points=s.points.map(p=>[x(p.day),y(p.value,s.right)]),path=smooth(points),fade=chartId+'Fade'+index;
+  if(points.length>1){svg+='<defs><linearGradient id="'+fade+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+s.color+'" stop-opacity="'+(series.length>2?'.12':'.26')+'"/><stop offset="1" stop-color="'+s.color+'" stop-opacity="0"/></linearGradient></defs><path data-summary-style="area" d="'+path+' L '+points.at(-1)[0]+' '+B+' L '+points[0][0]+' '+B+' Z" fill="url(#'+fade+')"/><path data-summary-style="glow" d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="9" opacity=".2" filter="url(#'+chartId+'Glow)"/><path data-summary-style="curve" d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"/>'}
+  s.points.forEach((p,i)=>{const [xx,yy]=points[i];svg+='<circle cx="'+xx+'" cy="'+yy+'" r="9" fill="'+s.color+'" opacity=".18"/><circle cx="'+xx+'" cy="'+yy+'" r="5.4" fill="#18243f" stroke="'+s.color+'" stroke-width="3"><title>'+esc(nice(p.day)+' · '+s.label+' '+p.value.toFixed(1)+(s.unit||''))+'</title></circle>'});
+ });
+ if(!vals.length&&!rv.length)svg+='<text x="277" y="165" text-anchor="middle" font-size="15" fill="#e5edff">선택한 기간에 기록이 없습니다</text>';
+ svg+='<text x="277" y="322" text-anchor="middle" font-size="11" fill="#aebfdf">'+esc(label)+'</text><text x="277" y="345" text-anchor="middle" font-size="11" fill="#aebfdf">'+esc(nice(start)+' — '+nice(end))+'</text></svg>';
  return '<div class="summary-micro">'+svg+'</div><div class="summary-legend">'+series.map(s=>'<span><i style="--color:'+s.color+'"></i>'+esc(s.label)+'</span>').join('')+'</div>';
 }
 function summaryModel(data,days,today){
