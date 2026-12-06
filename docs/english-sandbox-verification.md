@@ -21,4 +21,14 @@
 
 회귀 검사: `node --experimental-strip-types --test tests/*.test.mjs`.
 
+## 첫 실제 사용자 HTTP 검사와 수정
+
+사용자가 내려받은 실행 `a10f2d92-0645-47c6-a879-457dc7b4aca4`의 결과(2026-12-07 08:43:56 KST): context 성공, receive 후 process는 `수신 기록이 없습니다.`로 실패. 테스트 수신함에는 received 상태로 안전하게 남았고 운영 학습 기록은 0개였다.
+
+원인: 수신과 처리 RPC는 별도 HTTP 트랜잭션이다. 처리 함수의 SELECT FOR UPDATE는 UPDATE RLS도 검사하는데, 기존 코드는 트랜잭션별 write guard를 조회 이후에 설정했다. 같은 트랜잭션에서 수신 직후 처리한 최초 DB 검사는 이를 놓쳤다.
+
+수정: `english_process_request_boundary.sql`로 운영/격리 process 함수의 인증 검사 직후, 행 잠금 전에 기존 transaction-local write guard를 설정했다. 사용자 소유권 RLS, SECURITY INVOKER, JWT 검증과 권한은 그대로 유지했다. 테이블 및 정책을 변경하지 않았다.
+
+회귀 SQL은 매번 process 전에 guard를 비워 새 HTTP 요청 조건을 재현하도록 보강했다. 수신/반영, 반복 ID, 부모 수정, 삭제 보호, 사용자 분리 및 운영 전체 행 해시 불변 검사가 통과했다. 기존에 받은 더미 수업은 별도 트랜잭션/소유자 RLS 역할 검사로 테스트 스키마에만 applied 처리했다(수업+평가 2레코드). 실제 사용자 브라우저에서 전체 재실행 결과는 추가 확인이 필요하다.
+
 격리 트리거의 함수 스키마는 명시적으로 english_sandbox로 한정한다. 초기 격리 검사에서 트리거가 운영 함수를 해석하는 문제를 발견하여 별도 migration으로 수정했으며, 실패 검사는 롤백되었다. 수정 후 운영 테이블 전체 해시 동일 및 삭제 보호 시나리오 통과를 확인했다.
