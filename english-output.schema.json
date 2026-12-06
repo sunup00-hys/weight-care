@@ -1,0 +1,1003 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Family English import v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "is_example": {
+      "const": false
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "lesson"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 240
+                  },
+                  "planned_topic": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "actual_topic": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "topic_changed": {
+                    "type": "boolean"
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "words": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    "maxItems": 300
+                  },
+                  "expressions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    "maxItems": 300
+                  },
+                  "grammar": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "corrections": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "wrong": {
+                          "type": "string",
+                          "maxLength": 5000,
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        },
+                        "correct": {
+                          "type": "string",
+                          "maxLength": 5000,
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "maxLength": 5000,
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        }
+                      },
+                      "required": [
+                        "wrong",
+                        "correct",
+                        "reason"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 300
+                  },
+                  "sentences": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "maxLength": 5000,
+                          "minLength": 1,
+                          "pattern": "\\S"
+                        },
+                        "eligible": {
+                          "type": "boolean"
+                        },
+                        "outcome": {
+                          "enum": [
+                            "independent",
+                            "hint",
+                            "explanation",
+                            "repeat",
+                            "incomplete"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string",
+                          "maxLength": 5000
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "eligible",
+                        "outcome",
+                        "reason"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 300
+                  },
+                  "achievement": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "attitude": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "strengths": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "needs": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "parent_guidance": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "next_topic": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "review": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1000
+                    },
+                    "maxItems": 300
+                  }
+                },
+                "required": [
+                  "minutes",
+                  "planned_topic",
+                  "actual_topic",
+                  "topic_changed",
+                  "content",
+                  "words",
+                  "expressions",
+                  "grammar",
+                  "corrections",
+                  "sentences",
+                  "achievement",
+                  "attitude",
+                  "strengths",
+                  "needs",
+                  "parent_guidance",
+                  "next_topic",
+                  "review"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "assessment"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "initial",
+                      "weekly",
+                      "monthly"
+                    ]
+                  },
+                  "rubric_id": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "difficulty": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "scores": {
+                    "type": "object",
+                    "properties": {
+                      "vocabulary": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                          },
+                          "criterion": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "difficulty": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "questions",
+                          "criterion",
+                          "difficulty",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "grammar": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                          },
+                          "criterion": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "difficulty": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "questions",
+                          "criterion",
+                          "difficulty",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "construction": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                          },
+                          "criterion": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "difficulty": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "questions",
+                          "criterion",
+                          "difficulty",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "listening": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                          },
+                          "criterion": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "difficulty": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "questions",
+                          "criterion",
+                          "difficulty",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "fluency": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                          },
+                          "criterion": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "difficulty": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "questions",
+                          "criterion",
+                          "difficulty",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "transfer": {
+                        "type": "object",
+                        "properties": {
+                          "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                          },
+                          "criterion": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "difficulty": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          },
+                          "evidence": {
+                            "type": "string",
+                            "maxLength": 5000,
+                            "minLength": 1,
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "score",
+                          "questions",
+                          "criterion",
+                          "difficulty",
+                          "evidence"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "type",
+                  "rubric_id",
+                  "difficulty",
+                  "evidence",
+                  "scores"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "curriculum"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "week": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "topic": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "goal": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "diagnosis_basis": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "status": {
+                    "enum": [
+                      "planned",
+                      "learning",
+                      "review",
+                      "mastered",
+                      "deferred"
+                    ]
+                  },
+                  "defer_reason": {
+                    "type": "string",
+                    "maxLength": 5000
+                  }
+                },
+                "required": [
+                  "week",
+                  "topic",
+                  "goal",
+                  "diagnosis_basis",
+                  "status",
+                  "defer_reason"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "item"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "expression",
+                      "grammar"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "first_date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "status": {
+                    "enum": [
+                      "planned",
+                      "learning",
+                      "review",
+                      "mastered",
+                      "deferred"
+                    ]
+                  },
+                  "attempts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "correct": {
+                          "type": "boolean"
+                        },
+                        "hint": {
+                          "type": "boolean"
+                        },
+                        "novel": {
+                          "type": "boolean"
+                        },
+                        "repeated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "correct",
+                        "hint",
+                        "novel",
+                        "repeated"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 300
+                  }
+                },
+                "required": [
+                  "type",
+                  "text",
+                  "first_date",
+                  "status",
+                  "attempts"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "level"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 7
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "assessment_id": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "construction_evidence": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "grammar_evidence": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "conversation_evidence": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "level",
+                  "reason",
+                  "assessment_id",
+                  "construction_evidence",
+                  "grammar_evidence",
+                  "conversation_evidence"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "report"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "enum": [
+                      "weekly",
+                      "monthly"
+                    ]
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "teacher_opinion": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "parent_guidance": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "strategy": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "observed_attitude": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "strengths": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "recurring_errors": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "period",
+                  "start",
+                  "end",
+                  "teacher_opinion",
+                  "parent_guidance",
+                  "strategy",
+                  "observed_attitude",
+                  "strengths",
+                  "recurring_errors"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "profile"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{5,119}$"
+              },
+              "child": {
+                "enum": [
+                  "seojun",
+                  "chaewon"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 5000,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "grade": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "diagnosis": {
+                    "type": "string",
+                    "maxLength": 5000
+                  }
+                },
+                "required": [
+                  "display_name",
+                  "grade",
+                  "diagnosis"
+                ],
+                "additionalProperties": false
+              },
+              "is_example": {
+                "const": false
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "child",
+              "date",
+              "data"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "additionalProperties": false
+}

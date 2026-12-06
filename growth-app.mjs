@@ -1,15 +1,17 @@
-import {mountActivity} from './child-activity.mjs?v=20261206f';
+import {mountEnglish} from './english-app.mjs?v=20261207a';
+import {mountActivity} from './child-activity.mjs?v=20261207a';
 import {metrics,children,fmt,today,stamp,range,adjusted,validate,smooth} from './growth-core.mjs?v=20261115b';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db,uid=null,preview=false,records=[],years=1,entry='seojun',historyChild='seojun',historyMetric='height_cm',editing=null,loading=false;
 const activity=mountActivity({context:()=>({db,uid,preview})});
+const english=mountEnglish({context:()=>({db,uid,preview})});
 const table='child_growth_records',demoKey='child-growth-demo-v1';
 $('today').textContent=today().replaceAll('-','.');$('recordDate').value=today();$('recordDate').max=today();
 $('fields').innerHTML=Object.entries(metrics).map(([k,m])=>`<div><label for="${k}">${m.name} (${m.unit})</label><input id="${k}" type="number" min="${m.min}" max="${m.max}" step="${k.endsWith('_mm')?'1':'0.01'}" inputmode="decimal" placeholder="선택 입력"></div>`).join('');
 function status(text,error=false){$('sync').textContent=text;$('sync').style.color=error?'#b94848':'';}
 async function run(fn){try{await fn();}catch(e){const text=e.message||String(e);status(text,true);$('saveMsg').textContent=text;}}
-function session(session){uid=session?.user?.id||null;$('auth').classList.toggle('hidden',!!uid);$('app').classList.toggle('hidden',!uid);$('logout').classList.toggle('hidden',!uid);if(uid)setTimeout(()=>run(load),0);else{records=[];activity.refresh();}}
-async function load(){if(loading)return;loading=true;status('기록 불러오는 중…');try{if(preview){records=JSON.parse(localStorage.getItem(demoKey)||'[]');}else{if(!uid)return;const all=[];for(let offset=0;;offset+=1000){const {data,error}=await db.from(table).select('*').eq('user_id',uid).order('recorded_on').order('child').range(offset,offset+999);if(error)throw error;all.push(...data);if(data.length<1000)break;}records=all;}render();await activity.refresh();status(preview?'체험 모드 · 이 기기에 저장':'클라우드 동기화 완료 · '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'}));}finally{loading=false;}}
+function session(session){uid=session?.user?.id||null;$('auth').classList.toggle('hidden',!!uid);$('app').classList.toggle('hidden',!uid);$('logout').classList.toggle('hidden',!uid);if(uid)setTimeout(()=>run(load),0);else{records=[];activity.refresh();english.refresh().catch(()=>{});}}
+async function load(){if(loading)return;loading=true;status('기록 불러오는 중…');try{if(preview){records=JSON.parse(localStorage.getItem(demoKey)||'[]');}else{if(!uid)return;const all=[];for(let offset=0;;offset+=1000){const {data,error}=await db.from(table).select('*').eq('user_id',uid).order('recorded_on').order('child').range(offset,offset+999);if(error)throw error;all.push(...data);if(data.length<1000)break;}records=all;}render();await activity.refresh();await english.refresh().catch(()=>{});status(preview?'체험 모드 · 이 기기에 저장':'클라우드 동기화 완료 · '+new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'}));}finally{loading=false;}}
 function view(){return $('showRaw').getAttribute('aria-pressed')==='true'?records.map(r=>({...r,corrections:{}})):adjusted(records);}
 function render(){const data=view();$('overview').innerHTML=Object.entries(children).map(([c,ch])=>{const rows=data.filter(r=>r.child===c).sort((a,b)=>b.recorded_on.localeCompare(a.recorded_on));return `<article class="stat"><h3 style="color:${ch.color}">${ch.name}</h3><div class="values">${Object.entries(metrics).map(([k,m])=>{const r=rows.find(r=>r[k]!=null);return `<div><span class="status">${m.name}</span><b>${r?fmt(r[k])+(r.corrections[k]?'*':''):'—'} <span style="font-size:13px">${m.unit}</span></b><small>${r?r.recorded_on.replaceAll('-','.'):'측정 기록 없음'}</small></div>`;}).join('')}</div></article>`;}).join('');renderCharts(data);renderHistory(data);renderCorrections();}
 function renderCharts(data){
