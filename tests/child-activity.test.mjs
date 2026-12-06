@@ -29,3 +29,8 @@ assert.equal(monthDays('2028-02').filter(d=>d.startsWith('2028-02')).length,29);
 assert.equal(earnedOn([...a,row(-1,'3')],'seojun','2026-12-01'),2);
 assert.equal(earnedOn(a,'chaewon','2026-12-01'),0);
 console.log('PASS: calendar layout, leap years, month navigation and earned points');
+const deleted={...row(1,'deleted'),deleted_at:'2026-12-06T00:00:00Z'};
+assert.equal(totals([deleted],'seojun').balance,0);
+assert.equal(earnedOn([deleted],'seojun','2026-12-01'),0);
+validatePoint([deleted,row(1,'remaining')],row(1,'new'),'2026-12-06');
+console.log('PASS: deleted history excluded from balances, calendar and award cap');
