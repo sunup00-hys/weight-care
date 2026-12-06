@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {dummyBundle} from '../english-test-core.mjs';
+let handler,calls=[];const run='00000000-0000-0000-0000-000000000000';
+globalThis.Deno={env:{get:k=>k==='SUPABASE_URL'?'https://db.test':'publishable-test'},serve:h=>handler=h};
+globalThis.fetch=async(url,init)=>{calls.push({url,init});if(url.endsWith('/auth/v1/user'))return new Response('{"id":"owner-fixture"}');if(url.endsWith('english_test_start'))return new Response(JSON.stringify({test_only:true,run_id:run}));if(url.endsWith('english_test_read'))return new Response(JSON.stringify({test_only:true,records:[],inbox:[]}));if(url.endsWith('english_test_receive'))return new Response(JSON.stringify({test_only:true,receipt_id:run,status:'received'}));if(url.endsWith('english_test_process'))return new Response(JSON.stringify({test_only:true,status:'applied',saved:2}));throw Error('Unexpected path '+url);};
+await import('../supabase/functions/english-learning-test-api/index.ts');
+const call=(body,auth=true)=>handler(new Request('https://test-api.test',{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer mock-user-session'}:{})},body:JSON.stringify(body)}));
+assert.equal((await call({action:'start'},false)).status,401);assert.equal((await call({action:'start'})).status,400);
+assert.equal((await call({test_only:true,action:'start'})).status,200);
+assert.equal((await call({test_only:true,action:'context',run_id:run})).status,400);
+const context=await call({test_only:true,action:'context',run_id:run,child:'seojun'});assert.equal((await context.json()).summary.sessions,0);
+const r=await call({test_only:true,action:'receive',run_id:run,bundle:dummyBundle(run)});const data=await r.json();assert(data.received&&data.applied&&data.test_only);assert.equal(data.result.status,'applied');
+assert(calls.filter(c=>c.url.includes('/rpc/')).every(c=>c.url.includes('/rpc/english_test_')));
+console.log('PASS test HTTP handler: auth required, explicit test flag/run required, context, receive/apply and test-only RPC routing (mock transport).');

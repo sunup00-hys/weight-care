@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dummyBundle} from '../english-test-core.mjs';
+import {validateBundle,summarize} from '../english-core.mjs';
+const run='00000000-0000-0000-0000-000000000000',bundle=dummyBundle(run);
+assert.equal(bundle.test_only,true);assert.equal(bundle.is_example,true);assert(bundle.records.every(r=>r.is_example&&r.id.startsWith('test:'+run+':')));
+assert.throws(()=>validateBundle(bundle),/예시/);
+const actual=summarize(bundle.records);assert.equal(actual.sessions,1);assert.equal(actual.minutes,12);assert.equal(actual.score,80);assert.equal(actual.independent.total,2);assert.equal(actual.independent.rate,50);
+const api=readFileSync(new URL('../supabase/functions/english-learning-test-api/index.ts',import.meta.url),'utf8');
+assert(!api.includes('SUPABASE_SERVICE_ROLE'));assert(!api.includes('/rest/v1/child_english_'));assert(api.includes("name.startsWith('english_test_')"));assert(api.includes('body.test_only!==true'));
+const app=readFileSync(new URL('../english-test-app.mjs',import.meta.url),'utf8');assert(app.includes('/functions/v1/english-learning-test-api'));assert(!app.includes('/functions/v1/english-learning-api\''));
+const html=readFileSync(new URL('../english-test.html',import.meta.url),'utf8');assert(!html.includes('growth-app.mjs'));assert(html.includes('TEST ONLY'));
+console.log('PASS sandbox: test fixture flags, production import refusal, expected 1 lesson/12min/80 points/50% independent, test-only transport and separate page.');
