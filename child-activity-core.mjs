@@ -1,0 +1,9 @@
+export const START='2026-12-01';
+export const names={seojun:'서준',chaewon:'채원'};
+export const labels={speak:'스픽',elihigh:'엘리하이',reading:'리딩게이트',writing:'한바닥 적기',diary:'일기',book:'독후감 적기',korean:'한글 일일 학습'};
+export const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+export function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+export function week(date){const d=new Date(date+'T12:00:00Z').getUTCDay();return Array.from({length:7},(_,i)=>addDays(date,i-(d+6)%7));}
+export function tasks(child,date){if(child==='chaewon')return ['writing','korean','diary'];const d=new Date(date+'T12:00:00Z').getUTCDay();return d===0?['writing','diary']:d===6?['writing','book','elihigh','diary']:['speak','elihigh','reading','writing','diary'];}
+export function totals(rows,child){const a=rows.filter(r=>r.child===child);return {balance:a.reduce((s,r)=>s+Number(r.delta),0),earned:a.reduce((s,r)=>s+Math.max(0,Number(r.delta)),0),spent:a.reduce((s,r)=>s+Math.max(0,-Number(r.delta)),0)};}
+export function validatePoint(rows,row,end=today()){if(!names[row.child]||!/^\d{4}-\d{2}-\d{2}$/.test(row.recorded_on)||row.recorded_on<START||row.recorded_on>end)throw Error('2026년 12월 1일부터 오늘까지 선택해 주세요.');if(!Number.isSafeInteger(row.delta)||!(row.delta===1||row.delta<0)||!row.reason?.trim()||row.reason.trim().length>300)throw Error('점수와 사용 내용을 확인해 주세요.');const a=rows.filter(r=>r.child===row.child);if(row.delta===1&&a.filter(r=>r.recorded_on===row.recorded_on&&r.delta>0).length>=2)throw Error('하루 칭찬은 최대 2회입니다.');let balance=0;const days={};for(const r of [...a,row])days[r.recorded_on]=(days[r.recorded_on]||0)+Number(r.delta);for(const day of Object.keys(days).sort()){balance+=days[day];if(balance<0)throw Error('해당 날짜의 포인트 잔액이 부족합니다.');}}
