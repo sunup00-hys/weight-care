@@ -1,4 +1,4 @@
-import {mountActivity} from './child-activity.mjs?v=20261206e';
+import {mountActivity} from './child-activity.mjs?v=20261206f';
 import {metrics,children,fmt,today,stamp,range,adjusted,validate,smooth} from './growth-core.mjs?v=20261115b';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db,uid=null,preview=false,records=[],years=1,entry='seojun',historyChild='seojun',historyMetric='height_cm',editing=null,loading=false;

@@ -34,3 +34,7 @@ assert.equal(totals([deleted],'seojun').balance,0);
 assert.equal(earnedOn([deleted],'seojun','2026-12-01'),0);
 validatePoint([deleted,row(1,'remaining')],row(1,'new'),'2026-12-06');
 console.log('PASS: deleted history excluded from balances, calendar and award cap');
+validatePoint([],{...row(1,'edit'),delta:2},'2026-12-06');
+assert.throws(()=>validatePoint([row(1,'other')],{...row(1,'edit'),delta:2},'2026-12-06'),/최대 2/);
+assert.equal(earnedOn([{...row(1,'two'),delta:2}],'seojun','2026-12-01'),2);
+console.log('PASS: two-point edits and combined daily limit');
