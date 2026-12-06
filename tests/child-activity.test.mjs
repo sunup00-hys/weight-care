@@ -20,3 +20,12 @@ assert.throws(()=>validatePoint([row(1,'1','2026-12-05')],row(-1,'2','2026-12-01
 validatePoint(a.filter(r=>r.id!=='1'),{...a[0],reason:'수정'},'2026-12-06');
 validatePoint(a.filter(r=>r.id!=='1'),{...a[0],delta:0},'2026-12-06');
 console.log('PASS: schedules, child balances, editing, cancellation, dates and award cap');
+const {monthDays,shiftMonth,earnedOn}=await import('../child-activity-core.mjs');
+assert.equal(monthDays('2026-12').length,35);
+assert.equal(monthDays('2026-12')[0],'2026-11-29');
+assert.equal(shiftMonth('2026-12',1),'2027-01');
+assert.equal(shiftMonth('2027-01',-1),'2026-12');
+assert.equal(monthDays('2028-02').filter(d=>d.startsWith('2028-02')).length,29);
+assert.equal(earnedOn([...a,row(-1,'3')],'seojun','2026-12-01'),2);
+assert.equal(earnedOn(a,'chaewon','2026-12-01'),0);
+console.log('PASS: calendar layout, leap years, month navigation and earned points');
