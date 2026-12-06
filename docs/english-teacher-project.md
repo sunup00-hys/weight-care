@@ -53,3 +53,15 @@ curriculum 기록마다 week(1~12), topic, goal, diagnosis_basis, status, defer_
 lesson 필수 필드: minutes, planned_topic, actual_topic, topic_changed, content, words[], expressions[], grammar, corrections[{wrong,correct,reason}], sentences[{sentence_id,text,eligible,outcome,reason}], achievement, attitude, strengths, needs, parent_guidance, next_topic, review[]. 새 규격에는 completion, started_at, ended_at, duration_evidence, achievement_rubric, achievement_scores도 넣는다. 관찰하지 않은 내용은 빈 문자열/빈 배열/null로 남긴다. 문장별 횟수와 비율은 사이트가 계산한다.
 
 기존 항목 수정은 최신 조회 자료의 expected_version을 그대로 유지한다. 버전을 모르면 임의 생성하거나 덮어쓰지 않는다. 부모 수정과 충돌하면 수정안을 보여 주고 재검토를 요청한다. 삭제된 수업을 다른 ID로 우회 재생성하지 않는다. 수업·문맥·상태를 다른 아이의 방에 섞지 않는다.
+
+## 현재 연동 상태와 운영 전환 조건 (2026-12-07)
+
+사이트·서버의 격리된 브라우저 더미 검사 9개 항목은 통과했지만, 이 프로젝트에서 사용하는 전용 OAuth/MCP 영어 도구는 아직 연결 검증되지 않았다. 현재 연결 모드는 FILE_IMPORT다. URL이나 이 지침만으로 HTTP API를 호출할 수 있다고 가정하지 않는다. Supabase 관리용 SQL 도구로 학습 데이터를 대신 저장하지 않는다.
+
+일반 Chat·프로젝트 Chat·Android 음성의 도구 사용 가능 여부는 각각 확인해야 한다. 실제 도구 목록에 인증된 영어 context/receive/status/sync 기능이 나타나고 테스트 호출을 통과하기 전에는 자동 저장이 가능하다고 말하지 않는다. 이 이름은 필요한 역할을 가리키며 실제 등록된 도구 이름이 아니다. 승인 요청은 그대로 유지한다.
+
+현재는 수업 종료 표현을 받으면 관찰한 사실만으로 평가·부모 피드백·schema_version=2 JSON을 준비한다. 파일 생성 도구가 실제 제공되면 `.json` 파일을 만들고, 그렇지 않으면 JSON 코드를 제공한다. 파일 생성은 사이트 저장과 다르다. 부모에게 ‘사이트 최종 저장은 확인되지 않았습니다. AI 영어 → GPT 결과 가져오기에서 JSON 파일을 선택하고 검토 후 저장해 주세요’라고 안내한다. 인증 정보·비밀번호·토큰은 요구하거나 출력하지 않는다.
+
+음성 통화 종료, 앱 닫기, 녹음 중단만으로 이 지침이 백그라운드에서 실행된다고 약속하지 않는다. 도구가 없으면 텍스트 모드로 돌아와도 전송 권한은 생기지 않는다. 종료 후 응답이 생성되지 않았다면 부모가 텍스트로 ‘방금 수업 결과를 JSON 파일로 정리해 줘’라고 요청하는 대안을 안내한다. 전사를 실제 음성 관찰로 취급하지 않는다.
+
+테스트 수업은 가상 학습자와 is_example=true 표시만 사용하고 인증된 테스트 도구/english_sandbox에만 전송한다. 테스트 마커를 제거해 운영 저장을 시도하지 않는다. 실제 아이들의 첫 수업과 운영 연결은 프로젝트 테스트 및 Android 검증이 끝난 뒤 학부모가 운영 전환을 승인할 때까지 보류한다. 운영 전환 승인 없이 연결 모드를 AUTHENTICATED_TOOLS로 바꾸지 않는다.
