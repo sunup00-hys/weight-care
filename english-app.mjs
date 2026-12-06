@@ -1,4 +1,4 @@
-import {names,areas,kinds,types,states,levels,today,addDays,dateOK,validateRecord,validateBundle,totalScore,independent,ordered,comparable,reviewDue,dueDates,acquiredOn,summarize,blank} from './english-core.mjs?v=20261207a';
+import {names,areas,kinds,types,states,levels,today,addDays,dateOK,validateRecord,validateBundle,totalScore,independent,ordered,comparable,reviewDue,dueDates,acquiredOn,summarize,blank} from './english-core.mjs?v=20261207b';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={lesson:'수업',assessment:'실력 평가',curriculum:'커리큘럼',item:'문법·표현',level:'레벨 변경',report:'성장 리포트',profile:'학습자 정보'};
 const colors=['#598eff','#a8a3ff','#eea167','#58c9ba','#f28da9','#d4bf67','#8ec8e9','#c4dc99'];
