@@ -18,6 +18,7 @@
 
 | 항목 | 상태 | 범위 |
 |---|---|---|
+| GitHub 및 Pages 배포 | PASS | 구현 커밋 001da62, Pages #78 success 및 운영 주소 확인 |
 | 성인 영어 사이트 개발 | PASS | 6개 메뉴, 성인 카드/분야별 독립률/확장/자기평가/7종 시계열+레이더/입력·수정·삭제 재사용 |
 | DB 및 API 확장 | PASS | youngsun/v3, 기존 소유자 RLS·버전·수신함·tombstone 유지 |
 | 기존 아이들 기능 유지 | PASS | v2 Schema 불변, 기존 JS/DB 회귀 통과 |
@@ -29,7 +30,9 @@
 | Android 음성 자동 연동 | NOT TESTED | 계정별 Live/도구 제공과 실제 호출 검증 필요 |
 | 자동 연결 운영 전환 | BLOCKED | 실제 ChatGPT 격리 E2E 및 사용자 승인 전 전환하지 않음 |
 
-GitHub/Pages 배포 커밋과 워크플로 결과는 최종 답변에 실제 확인된 값으로 제공한다. 문서 작성만으로 배포 성공 처리하지 않는다.
+구현 커밋: `001da62e65c58a577a068cffde535c2d833ef27f`. GitHub Actions Pages 실행 #78, run 47785826063: completed/success. 운영 growth.html에서 새 성인 영어 탭과 6개 메뉴 및 그래프 다중 선택을 체험 모드로 재확인했다. 백업 브랜치: backup/before-family-adult-20261207. 기존 건강/운동 변경은 유지했다.
+
+배포된 english-test.html에서 실제 사용자 로그인도 시도했지만 화면에 `Invalid login credentials`가 표시됐다. 로그인 시도 자체는 FAIL이며 원인이 비밀번호라고 단정하지 않는다. 실제 세션 취득 및 성인 HTTP 전송 E2E는 NOT TESTED로 유지한다. 인증 우회·비밀값 출력·관리 도구를 이용한 대체 전송은 하지 않았다. 사용자가 열린 로그인 화면에서 직접 확인한 뒤 성인 v3 전체 검사를 이어갈 수 있다.
 
 ## 필요한 사용자 조작
 
