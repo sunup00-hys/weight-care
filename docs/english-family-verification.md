@@ -23,7 +23,7 @@
 | DB 및 API 확장 | PASS | youngsun/v3, 기존 소유자 RLS·버전·수신함·tombstone 유지 |
 | 기존 아이들 기능 유지 | PASS | v2 Schema 불변, 기존 JS/DB 회귀 통과 |
 | 성인 더미 수업 검증 | PASS | JS 계산+실제 sandbox DB+체험 UI. 실제 ChatGPT 수업은 아님 |
-| 실제 사용자 JWT 성인 HTTP E2E | NOT TESTED | 배포된 테스트 페이지에서 로그인 후 성인 v3 선택·실행 필요 |
+| 실제 사용자 JWT 성인 HTTP E2E | PASS | 사용자 로그인 후 youngsun/v3 9개 항목 모두 통과; 2026-12-07 18:22:26 KST |
 | 모바일 화면 | PASS | 390/768 반응형 브라우저 레이아웃. 실제 Android 기기는 NOT TESTED |
 | ChatGPT 일반 Chat 자동 연동 | BLOCKED | 전용 인증 도구 미설치, Plus 사용자 정의 쓰기 경로 확인 안 됨 |
 | ChatGPT 프로젝트 자동 연동 | BLOCKED | 해당 프로젝트에서 도구 호출한 증거 없음 |
@@ -58,3 +58,9 @@ node scripts/build-english-adult-db-test.mjs
 ```
 
 두 번째 명령이 만든 /tmp/english-adult-db-test.sql을 관리 연결에서 실행하면 영어 운영 테이블 해시 비교와 격리 데이터 전체 롤백을 포함한 DB 검사가 수행된다. 관리 연결 검사는 실제 프로젝트 인증 도구 테스트가 아니다.
+
+## 실제 사용자 성인 E2E 최종 통과
+
+2026-12-07 18:22:26 KST. 사용자가 로그인 후 제출한 TEST ONLY 결과의 learner=youngsun, run_id=b5ccfc93-893f-4426-8318-f71fcb059c27을 확인했다. context, received/applied, status, 동일 ID 중복 방지, 다른 학습자 분리, 대기 sync, 사용자 수정 보호, 삭제 재생성 방지, 비인증 HTTP 401의 9개 단계 모두 passed다. 수업 1회·12분·80점·독립 완성률 50%가 유지됐다. 앞선 로그인 실패는 복구 전 이력이며 현재 성인 브라우저 HTTP 검증은 PASS다.
+
+서버 별도 재조회: 해당 실행의 가상 성인 수업 1개·12분, 운영 records의 test: ID 0개, 운영 inbox의 test: ID 0개, youngsun 운영 기록 0개. 이는 가상 fixture 점수이며 영선의 실제 영어 진단 결과가 아니다. 실제 사용자 세션을 사용한 사이트↔API 검증 성공으로 갱신하며, ChatGPT 프로젝트/일반 Chat/Android 음성 자동 전송은 여전히 BLOCKED/NOT TESTED다. 운영 자동 연결 전환 승인을 받은 것으로 간주하지 않는다.
