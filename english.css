@@ -7,3 +7,15 @@
 #adult-english table{table-layout:fixed}#adult-english td,#adult-english th{overflow-wrap:anywhere}
 #adult-english .en-kpi strong{overflow-wrap:anywhere}
 @media(max-width:600px){#adult-english .en-kpi strong{font-size:20px}#adult-english .en-chips button{font-size:12px;padding:9px}}
+
+/* Family English reporting: focus on saved lesson evidence. */
+.en .en-nav{flex-wrap:wrap;overflow:visible;position:static}.en-nav button{flex:1 1 28%}
+.en-primary-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.en-primary-kpis strong{overflow-wrap:anywhere}
+.en-learning-goal{margin-top:16px}.en-learning-goal p{font-size:14px}.en-data-note{padding:12px 16px;background:#edf4fc;border-radius:12px;color:#496186;font-size:14px}
+.en-lesson-insights>h3{color:#315586}.en-lesson-insights p,.en-note p,.en-period-note p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.en-note{padding:10px 0}.en-note h3{font-size:14px;color:#61728b;margin:0 0 5px}.en-note p{margin:0}
+.en-word-list{display:flex;flex-wrap:wrap;gap:8px}.en-word-list span{padding:8px 12px;border-radius:10px;background:#edf3fc;color:#36588c;overflow-wrap:anywhere}
+.en-expression{padding:12px 14px;background:#f6f8fc;border-radius:10px;overflow-wrap:anywhere}.en-review-list{padding-left:22px;line-height:1.9;overflow-wrap:anywhere}
+.en-correction-note{border-left:3px solid #86aaea;padding:8px 14px;margin:14px 0}.en-correction-note s{color:#8a7180}.en-evidence{display:block;color:#6a7890;margin-top:5px}
+.en-period-note{border-bottom:1px solid #e5ebf4;padding:12px 0}.en-sync-details{border-bottom:1px solid #e4eaf4;padding:8px 0}.en-tools summary,.en-sync-details summary{cursor:pointer;color:#526b8c}
+@media(max-width:700px){.en-primary-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.en-nav button{font-size:13px;padding:11px 5px}.en-tools .actions{flex-wrap:wrap}}
