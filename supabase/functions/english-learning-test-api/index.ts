@@ -1,5 +1,5 @@
 // Isolated test endpoint. No production table/RPC names and no service-role key.
-import {summarize} from './english-core.mjs';
+import {adultSummary,summarize} from './english-core.mjs';
 const headers={'Access-Control-Allow-Origin':'https://sunup00-hys.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 Deno.serve(async(req:Request)=>{
@@ -14,14 +14,14 @@ Deno.serve(async(req:Request)=>{
   const raw=await req.text();if(raw.length>1000000)return reply({ok:false,test_only:true,error:'1MB limit'},413);
   const body=JSON.parse(raw);if(body.test_only!==true)throw Error('Explicit test_only=true required');
   const allowed=['start','context','receive','status','sync','edit','delete'];if(!allowed.includes(body.action))throw Error('Unknown test action');
-  if(body.child!==undefined&&!['seojun','chaewon'].includes(body.child))throw Error('Invalid test child');
+  if(body.child!==undefined&&!['seojun','chaewon','youngsun'].includes(body.child))throw Error('Invalid test child');
   if(body.action==='start')return reply({ok:true,...await rpc('english_test_start',{})});
   if(typeof body.run_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.run_id))throw Error('Valid test run required');
   const p_run=body.run_id;
   if(body.action==='context'||body.action==='status'){
    if(body.action==='context'&&!body.child)throw Error('One child required for context');
    const result=await rpc('english_test_read',{p_run,p_child:body.child||null});const summary=summarize(result.records);
-   return reply({ok:true,...result,summary:{sessions:summary.sessions,minutes:summary.minutes,score:summary.score,independent:summary.independent},final_lessons:result.records.filter(r=>r.kind==='lesson')});
+   return reply({ok:true,...result,adult_summary:body.child==='youngsun'?adultSummary(result.records):undefined,summary:{sessions:summary.sessions,minutes:summary.minutes,score:summary.score,independent:summary.independent},final_lessons:result.records.filter(r=>r.kind==='lesson')});
   }
   if(body.action==='receive'){
    const receipt=await rpc('english_test_receive',{p_run,p_bundle:body.bundle});

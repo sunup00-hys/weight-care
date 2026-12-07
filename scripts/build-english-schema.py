@@ -1,4 +1,4 @@
-import json,pathlib,sys
+import json,pathlib,sys,copy
 root=pathlib.Path(__file__).resolve().parents[1]
 S={'type':'string','maxLength':5000}; T={**S,'minLength':1,'pattern':r'\S'}; D={'type':'string','format':'date','pattern':r'^\d{4}-\d{2}-\d{2}$'}
 B={'type':'boolean'}; P={'type':'number','minimum':0,'maximum':100}
@@ -32,4 +32,27 @@ for kind,data in shapes.items():
 record={'oneOf':variants}
 bundle={'$schema':'http://json-schema.org/draft-07/schema#','title':'Family English import v2 (v1 compatible)',**obj({'schema_version':{'enum':[1,2]},'is_example':{'const':False},'records':{'type':'array','minItems':1,'maxItems':100,'items':record}},['schema_version','records'])}
 (root/'english-output.schema.json').write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
+adultVariants=copy.deepcopy(variants)
+for v in adultVariants:
+ v['properties']['child']={'const':'youngsun'}
+ kind=v['properties']['kind']['const'];d=v['properties']['data'];props=d['properties']
+ if kind=='lesson':
+  props.update({'business_content':S,'travel_content':S,'confidence':obj({'burden_before':{'type':['number','null'],'minimum':0,'maximum':10},'burden_after':{'type':['number','null'],'minimum':0,'maximum':10},'speaking':{'type':['number','null'],'minimum':0,'maximum':10},'self_reported':B})})
+  d['required']+=['business_content','travel_content','confidence']
+  props['sentences']['items']['properties'].update({'domain':enum('business','travel','common'),'expansion_level':{'type':['integer','null'],'minimum':1,'maximum':7}})
+  props['sentences']['items']['required']+=['domain']
+ if kind=='assessment':
+  domain=obj({'rubric_id':T,'difficulty':T,'evidence':T,'scores':copy.deepcopy(props['scores'])})
+  props.update({'scoring_model':{'const':'adult-v1'},'domain_scores':obj({'business':domain,'travel':domain},[]),'cefr':{'anyOf':[{'type':'null'},obj({'level':enum('A1','A2','B1','B2','C1','C2'),'evidence':T})]}})
+  d['required']+=['scoring_model']
+ if kind in ('item','curriculum'):
+  props['domain']=enum('business','travel','common');d['required']+=['domain']
+ if kind=='item':
+  props.update({'meaning':S,'example':S,'grammar':S});props['type']=enum('word','expression','grammar')
+ if kind=='profile':
+  props['grade']={'type':'null'}
+adultRecord={'oneOf':adultVariants}
+adultBundle={'$schema':'http://json-schema.org/draft-07/schema#','title':'Family adult English v3',**obj({'schema_version':{'const':3},'is_example':{'const':False},'records':{'type':'array','minItems':1,'maxItems':100,'items':adultRecord}},['schema_version','records'])}
+(root/'adult-english-output.schema.json').write_text(json.dumps(adultBundle,ensure_ascii=False,indent=2)+'\n')
+if '--record-schema' in sys.argv:(root/'scripts/english-family-record-schema.tmp.json').write_text(json.dumps({'oneOf':variants+adultVariants},ensure_ascii=False,separators=(',',':')))
 if '--record-schema' in sys.argv:(root/'scripts/english-record-schema.tmp.json').write_text(json.dumps(record,ensure_ascii=False,separators=(',',':')))

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Family English authenticated HTTP API",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "description": "User JWT HTTP API. Not an MCP server and not a ChatGPT project history API."
   },
   "servers": [
@@ -43,7 +43,8 @@
                     "type": "string",
                     "enum": [
                       "seojun",
-                      "chaewon"
+                      "chaewon",
+                      "youngsun"
                     ]
                   },
                   "date": {
@@ -67,7 +68,8 @@
                         "type": "integer",
                         "enum": [
                           1,
-                          2
+                          2,
+                          3
                         ]
                       },
                       "records": {
@@ -76,7 +78,7 @@
                         "maxItems": 100,
                         "items": {
                           "type": "object",
-                          "description": "See english-output.schema.json; exactly one lesson per submission."
+                          "description": "Children: english-output.schema.json v2; youngsun: adult-english-output.schema.json v3. One learner and one lesson per submission."
                         }
                       }
                     }

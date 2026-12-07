@@ -1,5 +1,5 @@
 // User JWT is verified by the gateway AND Auth. Never use a Service Role key.
-import {summarize,reviewDue,today,ordered} from './english-core.mjs';
+import {adultSummary,summarize,reviewDue,today,ordered} from './english-core.mjs';
 const cors={'Access-Control-Allow-Origin':'https://sunup00-hys.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin'};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
 Deno.serve(async(req:Request)=>{
@@ -13,7 +13,7 @@ Deno.serve(async(req:Request)=>{
  try{
   const raw=await req.text();if(raw.length>1000000)return json({ok:false,error:'Request exceeds 1MB'},413);
   const body=JSON.parse(raw);if(!['receive','sync','context','status'].includes(body.action))return json({ok:false,error:'Unknown action'},400);
-  if(body.child!==undefined&&!['seojun','chaewon'].includes(body.child))return json({ok:false,error:'Invalid child'},400);
+  if(body.child!==undefined&&!['seojun','chaewon','youngsun'].includes(body.child))return json({ok:false,error:'Invalid child'},400);
   if(body.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(body.date))return json({ok:false,error:'Invalid date'},400);
   if(body.action==='receive'){
    const receipt=await call('receive_child_english',{p_bundle:body.bundle});
@@ -28,6 +28,6 @@ Deno.serve(async(req:Request)=>{
   const ip=new URLSearchParams({user_id:'eq.'+user.id,select:'id,child,lesson_id,lesson_date,status,received_at,processed_at,error,attempts',order:'received_at.desc,id.asc'});if(body.child)ip.set('child','eq.'+body.child);if(body.date)ip.set('lesson_date','eq.'+body.date);
   const inbox=[];for(let offset=0;;offset+=1000){const r=await fetch(base+'/rest/v1/child_english_inbox?'+ip,{headers:{...headers,Range:`${offset}-${offset+999}`}});if(!r.ok)throw Error('Inbox lookup failed');const page=await r.json();inbox.push(...page);if(page.length<1000)break;}
   if(body.action==='status')return json({ok:true,child:body.child||null,date:body.date||null,final_lessons:rows.filter(r=>r.kind==='lesson'&&(!body.date||r.date===body.date)),inbox,project_history_access:false});
-  const summary=summarize(rows);return json({ok:true,schema_version:2,child:body.child,as_of:today(),records:ordered(rows).map(r=>({kind:r.kind,id:r.id,child:r.child,date:r.date,data:r.data,expected_version:r.version})),current_level:summary.level,latest_assessment:summary.last||null,initial_assessment:summary.base||null,curriculum:rows.filter(r=>r.kind==='curriculum'),review_today:rows.filter(r=>r.kind==='item'&&reviewDue(r)),recurring_errors:rows.filter(r=>r.kind==='item'&&r.data.attempts.filter(a=>!a.correct).length>=2),storage_state:inbox,project_history_access:false});
+  const summary=summarize(rows);return json({ok:true,schema_version:body.child==='youngsun'?3:2,adult_summary:body.child==='youngsun'?adultSummary(rows):undefined,child:body.child,as_of:today(),records:ordered(rows).map(r=>({kind:r.kind,id:r.id,child:r.child,date:r.date,data:r.data,expected_version:r.version})),current_level:summary.level,latest_assessment:summary.last||null,initial_assessment:summary.base||null,curriculum:rows.filter(r=>r.kind==='curriculum'),review_today:rows.filter(r=>r.kind==='item'&&reviewDue(r)),recurring_errors:rows.filter(r=>r.kind==='item'&&r.data.attempts.filter(a=>!a.correct).length>=2),storage_state:inbox,project_history_access:false});
  }catch(e){return json({ok:false,error:e.message||'Request failed',applied:false},400);}
 });

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {adultFixture} from './adult-fixture.mjs';
+import {blank,areas,adultAreas,totalScore,dailyScore,validateBundle,validateRecord,adultSummary,today,independent,comparable} from '../english-core.mjs';
+import {splitLessons} from '../english-sync.mjs';
+const b=adultFixture(),clean=structuredClone(b);delete clean.is_example;delete clean.test_only;clean.records.forEach(r=>delete r.is_example);
+assert.equal(validateBundle(clean).length,8);assert.throws(()=>validateBundle(b),/예시/);
+const wrong=structuredClone(clean);wrong.schema_version=2;assert.throws(()=>validateBundle(wrong),/규격/);
+const s=adultSummary(clean.records);assert.equal(s.sessions,1);assert.equal(s.minutes,12);assert.equal(s.days,1);assert.equal(s.streak,1);assert.equal(s.score,80);assert.equal(s.independent.rate,50);assert.equal(s.performances.business.score,80);assert.equal(s.performances.business.independent.rate,100);assert.equal(s.performances.travel.independent.rate,0);assert.equal(s.stages.business.level,2);assert.equal(s.stages.travel,null);assert.equal(s.confidence.burden_before,8);assert.equal(s.masteredWords,1);assert.equal(s.mastered,1);
+const scores=Object.fromEntries(Object.keys(areas).map(k=>[k,{score:50}]));scores.grammar.score=20;scores.fluency.score=100;
+assert.equal(totalScore({scores}),51.5);assert.equal(totalScore({scores,scoring_model:'adult-v1'}),55.5);
+assert.equal(totalScore({scores:{...scores,listening:undefined},scoring_model:'adult-v1'}),null);
+assert.equal(dailyScore(clean.records[0].data),80);
+const bad=structuredClone(clean.records[0]);bad.data.confidence.self_reported=false;assert.throws(()=>validateRecord(bad),/자기평가/);
+const noData=adultSummary([]);assert.equal(noData.score,null);assert.equal(noData.cefr,null);assert.equal(noData.stages.business,null);assert.equal(noData.confidence.speaking,null);
+const child=blank('lesson','seojun');const bundles=splitLessons([child,...clean.records]);assert.equal(bundles[0].schema_version,2);assert.equal(bundles[1].schema_version,3);assert.ok(bundles.every(x=>new Set(x.records.map(r=>r.child)).size===1));
+assert.equal(comparable(clean.records[1],{...clean.records[1],child:'seojun'}),false);
+console.log('PASS adult v3: separate rubric, missing evidence, domain scores, independent expansion, self-report confidence, mastery, streaks and mixed-family bundle isolation.');
