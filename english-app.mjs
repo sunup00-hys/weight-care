@@ -1,4 +1,4 @@
-import {reportingData,timeLabel,lessonInsights,lessonVocabulary,lessonReview,periodFeedback} from './english-report.mjs?v=20261208report';
+import {reportingData,timeLabel,lessonInsights,lessonVocabulary,lessonReview,periodFeedback} from './english-report.mjs?v=20261208report2';
 import {createEnglishSync,syncLabels,syncColor} from './english-sync.mjs?v=20261207contract';
 import {names as familyNames,adultAreas,adultSummary,domains,expansionLevels,areas as childAreas,kinds,types,states,levels,dailyAreas,dailyScore,today,addDays,dateOK,validateRecord,validateBundle,totalScore,independent,ordered,comparable,reviewDue,dueDates,acquiredOn,summarize,blank} from './english-core.mjs?v=20261207contract';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -116,5 +116,9 @@ export function mountEnglish({context,adult=false}){
  dialog.addEventListener('change',async e=>{if(e.target.id!=='en-file')return;try{const file=e.target.files[0];if(!file)return;if(file.size>2*1024*1024)throw Error('JSON 파일은 2MB 이하로 선택하세요.');dialog.querySelector('[name=json]').value=await file.text();}catch(e){dialogError(e);}});
  dialog.addEventListener('submit',e=>{e.preventDefault();if(busy)return;try{const f=e.target;if(f.id==='en-import-form'){const t=f.elements.json.value;if(t.length>2*1024*1024)throw Error('JSON은 2MB 이하여야 합니다.');const parsed=JSON.parse(t);review(validateBundle(parsed),null,parsed.output_contract||null);}if(f.id==='en-record-form'){const existing=editing;review([formRecord(f)],existing);}if(f.id==='en-review-form'){const r=clean(editing),v=f.elements;r.data.attempts.push({date:v.date.value,...Object.fromEntries(['correct','hint','novel','repeated'].map(k=>[k,v[k].checked]))});r.data.status=v.status.value;review([r],editing);}}catch(e){dialogError(e);}});
  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+ // Incoming lesson updates are read-only; hidden tabs, preview and open editors stay idle.
+ let remoteBusy=false;
+ async function refreshVisible(){const c=context();if(!active||document.visibilityState==='hidden'||dialog.open||busy||remoteBusy||c.preview||!c.uid||document.activeElement?.matches?.('input,textarea,select'))return;remoteBusy=true;try{await Promise.all([refresh(),synchronizer.read()]);}catch{}finally{remoteBusy=false;}}
+ if(typeof window!=='undefined'){window.setInterval(refreshVisible,30000);window.addEventListener('focus',refreshVisible);document.addEventListener('visibilitychange',refreshVisible);}
  render();return {refresh:async()=>{await refresh();synchronizer.sync().catch(()=>{});}};
 }

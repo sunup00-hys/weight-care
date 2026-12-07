@@ -1,4 +1,4 @@
-import {mountEnglish} from './english-app.mjs?v=20261208report';
+import {mountEnglish} from './english-app.mjs?v=20261208report2';
 import {mountActivity} from './child-activity.mjs?v=20261207contract';
 import {metrics,children,fmt,today,stamp,range,adjusted,validate,smooth} from './growth-core.mjs?v=20261115b';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
