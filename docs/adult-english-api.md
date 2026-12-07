@@ -1,5 +1,7 @@
 # 가족 영어 API · 성인 확장 v3
 
+신규 GPT 수업 결과의 기준은 english-gpt-output.schema.json(아이들 v2) / adult-english-gpt-output.schema.json(성인 v3)이며, 최상위 output_contract=family-gpt-v1을 포함합니다. 아래에서 기존 이름의 스키마를 언급하는 부분은 과거 파일 가져오기 호환을 설명합니다.
+
 배포 주소: https://sunup00-hys.github.io/weight-care/growth.html → **성인 영어**.
 학습자 식별자 확정: `youngsun`. 서준 `seojun`, 채원 `chaewon`은 유지한다.
 
@@ -14,7 +16,7 @@
 - 같은 변경을 english_sandbox에 적용한다. 운영 행을 테스트로 복제하지 않는다.
 - `english_family_adult_v3.sql`: child/check 확장, JSON Schema 함수 확장, receive 버전과 학습자 일치 검사, 자신감 자기평가 검증 trigger. SECURITY INVOKER 유지.
 
-아이들은 기존 `schema_version=1/2`를 계속 사용한다. 아이들 `english-output.schema.json` 내용은 변경하지 않았다. 성인 root는 `schema_version=3`, 각 레코드 `child=youngsun`이며 `adult-english-output.schema.json`을 따른다. 성인 v2/아이들 v3는 거절한다. 한 전송 묶음은 같은 학습자의 lesson 정확히 1개와 관련 기록으로 구성한다.
+아이들은 기존 `schema_version=1/2`를 계속 사용한다. 아이들 `english-output.schema.json` 내용은 변경하지 않았다. 성인 root는 `schema_version=3`, 각 레코드 `child=youngsun`이다. 과거 가져오기는 `adult-english-output.schema.json`, 신규 GPT 출력은 `adult-english-gpt-output.schema.json`과 `output_contract=family-gpt-v1`을 따른다. 성인 v2/아이들 v3는 거절한다. 한 전송 묶음은 같은 학습자의 lesson 정확히 1개와 관련 기록으로 구성한다.
 
 ## HTTP 호출
 
@@ -26,7 +28,7 @@ POST JSON, `Content-Type: application/json`, 기존 Supabase 사용자 세션의
 | 영선 이전 학습 | `{"action":"context","child":"youngsun"}` |
 | 영선 저장 상태 | `{"action":"status","child":"youngsun","date":"YYYY-MM-DD"}` |
 | 영선 미반영 처리 | `{"action":"sync","child":"youngsun","retry":false}` |
-| 성인 수업 수신 | `{"action":"receive","bundle":{"schema_version":3,"records":[...]}}` |
+| 성인 수업 수신 | `{"action":"receive","bundle":{"schema_version":3,"output_contract":"family-gpt-v1","records":[...]}}` |
 | 수신만 수행 | receive 요청에 `defer_processing:true` 추가 |
 
 context 응답은 schema_version=3, records(최신 expected_version 포함), curriculum, review_today, recurring_errors, storage_state와 adult_summary를 포함한다. adult_summary에는 종합/분야 점수, 학습 일수/연속 일수, 확장 단계 근거, 자기평가 등이 있다. 기존 current_level과 문장 확장 단계는 구분한다. status는 서버 최종 기록과 수신 상태만 조회하며 프로젝트 대화에는 접근하지 않는다.
