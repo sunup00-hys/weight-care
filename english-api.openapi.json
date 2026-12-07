@@ -80,6 +80,13 @@
                           "type": "object",
                           "description": "Children: english-output.schema.json v2; youngsun: adult-english-output.schema.json v3. One learner and one lesson per submission."
                         }
+                      },
+                      "output_contract": {
+                        "type": "string",
+                        "enum": [
+                          "family-gpt-v1"
+                        ],
+                        "description": "Required for new GPT output; omitted only for historical import compatibility."
                       }
                     }
                   }

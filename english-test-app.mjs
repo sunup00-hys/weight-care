@@ -1,5 +1,5 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.49.8';
-import {runDummyE2E} from './english-test-core.mjs?v=20261207adult';
+import {runDummyE2E} from './english-test-core.mjs?v=20261207contract';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=createClient('https://mwwzfrslmqhcgywnhrir.supabase.co','sb_publishable_WLiTFK5j3RKU0I5ZXttDPA_uSKOn57M');
 const endpoint='https://mwwzfrslmqhcgywnhrir.supabase.co/functions/v1/english-learning-test-api';

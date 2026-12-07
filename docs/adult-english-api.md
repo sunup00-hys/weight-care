@@ -65,3 +65,9 @@ context 응답은 schema_version=3, records(최신 expected_version 포함), cur
 테스트 API는 기존 `english-learning-test-api`, 페이지는 english-test.html이다. 테스트 대상에서 성인 영어 v3를 선택하면 가상 성인만 english_sandbox에 기록한다. test_only=true, is_example=true, 서버 발급 run_id 및 test:<run_id>: ID 표시가 필수다. 운영 importer는 예시 데이터를 거절한다.
 
 현재 전용 OAuth/MCP 연결은 등록/검증되지 않았다. Plus 사용자 정의 쓰기 지원, 실제 프로젝트 도구, Android 음성은 별도 BLOCKED/NOT TESTED다. 기존 브라우저 검사를 ChatGPT 수업 자동 전송 성공으로 대체하지 않는다. 비용 발생 서비스는 생성하지 않았으며 자동 연결 운영 전환은 실제 E2E와 사용자 확인 이후에만 한다.
+
+## 신규 GPT 출력 계약 정합성 보완 (2026-12-07)
+
+기존 english-output.schema.json과 adult-english-output.schema.json은 가져오기 호환용으로 유지한다. 신규 ChatGPT 수업 결과는 english-gpt-output.schema.json(아이들 v2) 또는 adult-english-gpt-output.schema.json(성인 v3)을 사용하고 최상위 `output_contract:"family-gpt-v1"`을 반드시 포함한다. HTTP receive의 bundle에도 이 필드를 그대로 보낸다. API/DB와 사이트 importer가 신규 출력의 필수 항목을 검사한다. 예시 및 테스트 마커를 제거해 운영에 가져오지 않는다. 상세 차이와 프로젝트 교체 순서는 family-english-file-contract.md를 따른다.
+
+자기평가는 수치가 전부 null이면 self_reported=false, 수치가 하나라도 있으면 true로 양방향 검증한다. 과거 achievement만 존재하고 4영역 근거가 없으면 원본은 보존하되 공식 일일 계산은 미평가다. 동일 ID 및 삭제 이력의 같은 학습자·날짜·전체 내용인 복제본 차단을 유지하며, 임의로 ID와 내용을 모두 바꾼 기록이 같은 실제 수업인지 판별할 외부 원천 세션 ID는 현재 없다. 지침에서 우회 재생성을 금지하며 완전 자동 탐지를 보장하지 않는다.

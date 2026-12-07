@@ -1,4 +1,4 @@
-import {blank,areas,dailyAreas,today} from './english-core.mjs?v=20261207adult';
+import {blank,areas,dailyAreas,today} from './english-core.mjs?v=20261207contract';
 export function dummyBundle(runId,child='seojun',suffix='main'){
  if(!/^[a-f0-9-]{36}$/i.test(runId))throw Error('테스트 실행 ID가 필요합니다.');
  const lesson=blank('lesson',child),assessment=blank('assessment',child),prefix='test:'+runId+':';

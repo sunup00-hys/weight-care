@@ -56,3 +56,33 @@ adultBundle={'$schema':'http://json-schema.org/draft-07/schema#','title':'Family
 (root/'adult-english-output.schema.json').write_text(json.dumps(adultBundle,ensure_ascii=False,indent=2)+'\n')
 if '--record-schema' in sys.argv:(root/'scripts/english-family-record-schema.tmp.json').write_text(json.dumps({'oneOf':variants+adultVariants},ensure_ascii=False,separators=(',',':')))
 if '--record-schema' in sys.argv:(root/'scripts/english-record-schema.tmp.json').write_text(json.dumps(record,ensure_ascii=False,separators=(',',':')))
+# New GPT output is strict; the two original files remain compatibility imports.
+CONTRACT='family-gpt-v1'
+def strict_output(source,title):
+ x=copy.deepcopy(source);x['$schema']='https://json-schema.org/draft/2020-12/schema';x['title']=title
+ x['properties']['output_contract']={'const':CONTRACT};x['required'].append('output_contract')
+ if x['properties']['schema_version'].get('enum'):x['properties']['schema_version']={'const':2}
+ records=x['properties']['records'];records.update({'contains':{'type':'object','properties':{'kind':{'const':'lesson'}},'required':['kind']},'minContains':1,'maxContains':1})
+ # A missing field differs from an explicitly unobserved null/empty value.
+ for v in records['items']['oneOf']:
+  kind=v['properties']['kind']['const'];d=v['properties']['data'];p=d['properties']
+  def require(o,*keys):o['required']=list(dict.fromkeys(o.get('required',[])+list(keys)))
+  if kind=='lesson':
+   require(d,'completion','started_at','ended_at','duration_evidence','achievement_rubric','achievement_scores')
+   p['achievement_rubric']={'const':'daily-v2'}
+   require(p['sentences']['items'],'sentence_id')
+   if v['properties']['child'].get('const')=='youngsun':
+    require(p['sentences']['items'],'expansion_level')
+    c=p['confidence'];fields=['burden_before','burden_after','speaking']
+    c['allOf']=[{'if':{'properties':{'self_reported':{'const':False}}},'then':{'properties':{k:{'type':'null'} for k in fields}},'else':{'anyOf':[{'properties':{k:{'type':'number'}},'required':[k]} for k in fields]}}]
+  if kind=='item':require(p['attempts']['items'],'attempt_id')
+  if kind=='assessment':
+   for area in p['scores']['properties'].values():require(area,'hint','rubric_version')
+   for domain in p.get('domain_scores',{}).get('properties',{}).values():
+    for area in domain['properties']['scores']['properties'].values():require(area,'hint','rubric_version')
+  if kind=='level':require(d,'next_goal')
+ if source['properties']['schema_version'].get('enum'):
+  x['oneOf']=[{'properties':{'records':{'items':{'properties':{'child':{'const':child}}}}}} for child in ['seojun','chaewon']]
+ return x
+for name,source,title in [('english-gpt-output.schema.json',bundle,'Family children GPT output v2 strict'),('adult-english-gpt-output.schema.json',adultBundle,'Family adult GPT output v3 strict')]:
+ (root/name).write_text(json.dumps(strict_output(source,title),ensure_ascii=False,indent=2)+'\n')

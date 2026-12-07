@@ -33,10 +33,10 @@ export function validateRecord(r){
  if(['level','item','report'].includes(r.kind))assert(r.date<=today(),'기록 날짜는 오늘 이후일 수 없습니다.');
  return r;
 }
-export function validateBundle(value){assert(object(value)&&[1,2,3].includes(value.schema_version),'schema_version: 1, 2 또는 3인 객체가 필요합니다.');assert(value.is_example===undefined||value.is_example===false,'예시 데이터는 운영 DB에 저장할 수 없습니다.');assert(Array.isArray(value.records)&&value.records.length>=1&&value.records.length<=100,'records는 1~100개입니다.');const ids=new Set();for(const r of value.records){assert(r.child==='youngsun'?value.schema_version===3:value.schema_version!==3,'성인은 규격 3, 아이들은 기존 규격 1/2를 사용하세요.');validateRecord(r);const key=r.kind+'|'+r.child+'|'+r.id;assert(!ids.has(key),'묶음 내 중복 id: '+r.id);ids.add(key);}return value.records;}
+export function validateBundle(value){assert(object(value)&&[1,2,3].includes(value.schema_version),'schema_version: 1, 2 또는 3인 객체가 필요합니다.');assert(value.is_example===undefined||value.is_example===false,'예시 데이터는 운영 DB에 저장할 수 없습니다.');assert(Array.isArray(value.records)&&value.records.length>=1&&value.records.length<=100,'records는 1~100개입니다.');assert(new Set(value.records.map(r=>r?.child)).size===1,'한 묶음은 한 학습자만 포함해야 합니다.');const ids=new Set();for(const r of value.records){assert(r.child==='youngsun'?value.schema_version===3:value.schema_version!==3,'성인은 규격 3, 아이들은 기존 규격 1/2를 사용하세요.');validateRecord(r);const key=r.kind+'|'+r.child+'|'+r.id;assert(!ids.has(key),'묶음 내 중복 id: '+r.id);ids.add(key);}if(value.output_contract!==undefined)validateNewOutput(value);return value.records;}
 export const totalScore=d=>Object.keys(areas).every(k=>num(d.scores?.[k]?.score,0,100))?Math.round(Object.entries(d.scoring_model==='adult-v1'?adultAreas:areas).reduce((s,[k,a])=>s+d.scores[k].score*a[1],0)*10)/10:null;
 export const dailyAreas={understanding:['학습 이해도',.30],independence:['독립 문장 구성',.30],usage:['문법·표현 활용',.25],transfer:['새 상황 응용',.15]};
-export const dailyScore=d=>d.achievement_scores?Object.keys(dailyAreas).every(k=>num(d.achievement_scores[k]?.score,0,100))?Math.round(Object.entries(dailyAreas).reduce((s,[k,a])=>s+d.achievement_scores[k].score*a[1],0)*10)/10:null:d.achievement;
+export const dailyScore=d=>d.achievement_scores?Object.keys(dailyAreas).every(k=>num(d.achievement_scores[k]?.score,0,100))?Math.round(Object.entries(dailyAreas).reduce((s,[k,a])=>s+d.achievement_scores[k].score*a[1],0)*10)/10:null:null;
 export function independent(lessons,domain=null){const counts=Object.fromEntries(Object.keys(types).map(k=>[k,0]));for(const r of lessons){const seen=new Set();for(const s of r.data.sentences||[]){const normalized=s.text.trim().toLowerCase().replace(/\s+/g,' '),id=s.sentence_id||normalized;if(seen.has('id:'+id)||seen.has('text:'+normalized))continue;seen.add('id:'+id);seen.add('text:'+normalized);if(s.eligible&&(!domain||s.domain===domain))counts[s.outcome]++;}}const total=Object.values(counts).reduce((a,b)=>a+b,0);return {counts,total,rate:total?Math.round(1000*counts.independent/total)/10:null};}
 export function masteryDate(d){const seen=new Set(),success=d.attempts.filter(a=>{const key=a.attempt_id||a.date+'|'+(a.text||'');if(seen.has(key))return false;seen.add(key);return a.correct&&!a.hint&&a.novel&&!a.repeated;}).sort((a,b)=>a.date.localeCompare(b.date));return success.length>=3&&success.some(a=>a.date>=addDays(d.first_date,7))?success.find((a,i)=>i>=2&&success.slice(0,i+1).some(x=>x.date>=addDays(d.first_date,7)))?.date||null:null;}
 export const ordered=rows=>[...rows].sort((a,b)=>a.date.localeCompare(b.date)||String(a.created_at||'').localeCompare(String(b.created_at||''))||((a.data?.type==='initial'?-1:0)-(b.data?.type==='initial'?-1:0))||a.id.localeCompare(b.id));
@@ -66,7 +66,7 @@ export function validateAdult(r){const d=r.data;
  if(r.kind==='lesson'){
   for(const k of ['business_content','travel_content'])text(d,k);
   for(const s of d.sentences||[]){assert(['business','travel','common'].includes(s.domain),'성인 평가 문장 영역이 필요합니다.');if(s.expansion_level!=null)assert(Number.isInteger(s.expansion_level)&&num(s.expansion_level,1,7),'문장 확장 단계 오류');}
-  const c=d.confidence;assert(object(c)&&typeof c.self_reported==='boolean','자신감 자기평가 여부가 필요합니다.');for(const k of ['burden_before','burden_after','speaking'])assert(c[k]===null||num(c[k],0,10)&&c.self_reported,'0~10 본인 자기평가 또는 null만 허용합니다.');
+  const c=d.confidence;assert(object(c)&&typeof c.self_reported==='boolean','자신감 자기평가 여부가 필요합니다.');assert(c.self_reported===['burden_before','burden_after','speaking'].some(k=>c[k]!=null),'자기평가 수치가 없으면 self_reported=false여야 합니다.');for(const k of ['burden_before','burden_after','speaking'])assert(c[k]===null||num(c[k],0,10)&&c.self_reported,'0~10 본인 자기평가 또는 null만 허용합니다.');
  }
  if(['item','curriculum'].includes(r.kind))assert(Object.hasOwn(domains,d.domain),'학습 영역을 확인하세요.');
 }
@@ -79,4 +79,37 @@ export function adultSummary(rows,end=today()){
  const latest=a.filter(r=>r.kind==='assessment'&&r.data.cefr).sort((x,y)=>y.date.localeCompare(x.date))[0];
  const latestConfidence=k=>confidence.filter(r=>r.data.confidence[k]!=null).at(-1)?.data.confidence[k]??null;
  const wordKeys=new Set([...a.filter(r=>r.kind==='item'&&r.data.type==='word').map(r=>r.data.text),...lessons.flatMap(r=>r.data.words)].map(x=>x.trim().toLowerCase()).filter(Boolean));const masteredWords=a.filter(r=>r.kind==='item'&&r.data.type==='word'&&acquiredOn(r)&&acquiredOn(r)<=end).length;return {...s,words:wordKeys.size,masteredWords,days:dates.length,streak,stages,performances,cefr:latest?.data.cefr??null,confidence:Object.fromEntries(['burden_before','burden_after','speaking'].map(k=>[k,latestConfidence(k)])),review:a.filter(r=>r.kind==='item'&&reviewDue(r,end)).length};
+}
+
+export const outputContract='family-gpt-v1';
+export function validateTransportBundle(value){
+ assert(object(value)&&[1,2,3].includes(value.schema_version),'지원되는 schema_version이 필요합니다.');
+ assert(value.is_example===undefined||value.is_example===false,'예시 데이터는 운영에 전송하지 않습니다.');
+ assert(Array.isArray(value.records)&&value.records.length>=1&&value.records.length<=100,'records는 1~100개입니다.');
+ const learner=value.records[0]?.child;assert(Object.hasOwn(names,learner),'학습자를 확인하세요.');
+ assert(value.records.every(r=>object(r)&&r.child===learner),'한 묶음은 한 학습자만 포함해야 합니다.');
+ assert(value.records.filter(r=>r.kind==='lesson').length===1,'전송 묶음에는 lesson이 정확히 1개 필요합니다.');
+ assert(learner==='youngsun'?value.schema_version===3:value.schema_version!==3,'성인 v3 / 아이들 v1·v2 규격을 확인하세요.');
+ assert(value.records.every(r=>r.is_example===undefined||r.is_example===false),'예시 데이터는 운영에 전송하지 않습니다.');
+ if(value.output_contract!==undefined)validateBundle(value);
+ return value;
+}
+export function validateNewOutput(value){
+ assert(value.output_contract===outputContract,'알 수 없는 신규 출력 계약입니다.');
+ const records=value.records;assert(records.filter(r=>r.kind==='lesson').length===1,'신규 출력에는 lesson이 정확히 1개 필요합니다.');
+ assert(value.schema_version===(records[0].child==='youngsun'?3:2),'신규 출력은 아이들 v2 / 성인 v3입니다.');
+ const required=(x,keys)=>{for(const k of keys)assert(Object.hasOwn(x,k),'신규 출력 필수 항목 누락: '+k);};
+ const stable=x=>assert(typeof x==='string'&&x.trim()&&x.length<=120,'고유 문장/시도 ID가 필요합니다.');
+ const score=s=>{required(s,['hint','rubric_version']);assert(typeof s.hint==='boolean','hint는 실제 도움 여부입니다.');text(s,'rubric_version',true);};
+ for(const r of records){const d=r.data;
+  if(r.kind==='lesson'){
+   required(d,['completion','started_at','ended_at','duration_evidence','achievement_rubric','achievement_scores']);assert(d.achievement_rubric==='daily-v2','일일 기준은 daily-v2입니다.');
+   for(const k of ['started_at','ended_at'])assert(d[k]===null||typeof d[k]==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(d[k])&&Number.isFinite(Date.parse(d[k])),'확인된 시각 또는 null이 필요합니다.');text(d,'duration_evidence');
+   for(const sentence of d.sentences){required(sentence,['sentence_id']);stable(sentence.sentence_id);if(r.child==='youngsun')required(sentence,['expansion_level']);}
+  }
+  if(r.kind==='item')for(const a of d.attempts){required(a,['attempt_id']);stable(a.attempt_id);}
+  if(r.kind==='assessment'){for(const s of Object.values(d.scores))score(s);for(const domain of Object.values(d.domain_scores||{}))for(const s of Object.values(domain.scores))score(s);}
+  if(r.kind==='level'){required(d,['next_goal']);text(d,'next_goal');}
+ }
+ return records;
 }

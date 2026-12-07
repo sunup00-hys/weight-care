@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {dummyBundle} from '../english-test-core.mjs';
+const fixture=dummyBundle('00000000-0000-0000-0000-000000000000');delete fixture.is_example;delete fixture.test_only;fixture.records.forEach(r=>delete r.is_example);
 let handler,failProcess=false,calls=[];
 globalThis.Deno={env:{get:k=>k==='SUPABASE_URL'?'https://db.test':'public-test-key'},serve:h=>handler=h};
 globalThis.fetch=async(url,init)=>{calls.push({url,init});if(url.endsWith('/auth/v1/user'))return new Response(JSON.stringify({id:'owner-fixture'}));if(url.includes('receive_child_english'))return new Response(JSON.stringify({receipt_id:'receipt-fixture',status:'received'}));if(url.includes('process_child_english')){if(failProcess)throw Error('simulated network failure');return new Response(JSON.stringify({status:'applied',saved:1,duplicates:0}));}if(url.includes('child_english_records')||url.includes('child_english_inbox'))return new Response('[]');throw Error('Unexpected HTTP path');};
@@ -8,7 +10,12 @@ assert.equal((await call({action:'context',child:'seojun'},false)).status,401);
 assert.equal((await call({action:'context'})).status,400);
 assert.equal((await call({action:'context',child:'other'})).status,400);
 const r=await call({action:'context',child:'seojun',user_id:'attacker'});assert.equal(r.status,200);const data=await r.json();assert.equal(data.child,'seojun');assert.equal(data.project_history_access,false);assert.deepEqual(data.records,[]);assert(calls.some(c=>c.url.includes('user_id=eq.owner-fixture')));assert(!calls.some(c=>c.url.includes('eq.attacker')));
-const receipt=await call({action:'receive',bundle:{},defer_processing:true});const receiptData=await receipt.json();assert.equal(receiptData.applied,false);assert.equal(receiptData.receipt.receipt_id,'receipt-fixture');
-const done=await call({action:'receive',bundle:{}});assert.equal((await done.json()).applied,true);
-failProcess=true;const failed=await call({action:'receive',bundle:{}});assert.equal(failed.status,202);const f=await failed.json();assert.equal(f.received,true);assert.equal(f.ok,false);assert.equal(f.retryable,true);assert.equal(f.receipt.receipt_id,'receipt-fixture');
+const receipt=await call({action:'receive',bundle:fixture,defer_processing:true});const receiptData=await receipt.json();assert.equal(receiptData.applied,false);assert.equal(receiptData.received,true);assert.equal(receiptData.receipt.receipt_id,'receipt-fixture');
+const done=await call({action:'receive',bundle:fixture});assert.equal((await done.json()).applied,true);
+failProcess=true;const failed=await call({action:'receive',bundle:fixture});assert.equal(failed.status,202);const f=await failed.json();assert.equal(f.received,true);assert.equal(f.ok,false);assert.equal(f.retryable,true);assert.equal(f.receipt.receipt_id,'receipt-fixture');
 console.log('PASS HTTP API: no auth denied, child required, owner from verified JWT, empty context, receive-only, receive/apply and network failure receipt preservation.');
+
+const strict=structuredClone(fixture);strict.output_contract='family-gpt-v1';
+const before=calls.filter(c=>c.url.includes('receive_child_english')).length;delete strict.records[0].data.completion;assert.equal((await call({action:'receive',bundle:strict})).status,400);assert.equal(calls.filter(c=>c.url.includes('receive_child_english')).length,before);
+const mixed=structuredClone(fixture);mixed.records[1].child='chaewon';assert.equal((await call({action:'receive',bundle:mixed})).status,400);
+console.log('PASS API rejects strict missing fields and mixed learner bundles before receiving.');

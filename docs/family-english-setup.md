@@ -1,3 +1,5 @@
+> 최신 신규 GPT 출력과 프로젝트 첨부 교체는 [family-english-file-contract.md](family-english-file-contract.md)를 따릅니다. 기존 스키마 이름은 가져오기 호환용이며 신규 출력에는 엄격 스키마 2종과 output_contract=family-gpt-v1을 사용합니다. FILE_IMPORT 유지.
+
 # 가족 AI 영어교실 설정 순서
 
 1. 기존 ChatGPT 영어 프로젝트 이름을 **가족 AI 영어교실**로 바꾼다. 사이트 코드 변경만으로 ChatGPT 프로젝트 이름이 바뀌지는 않는다.

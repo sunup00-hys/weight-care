@@ -1,0 +1,21 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {adultFixture} from '../tests/adult-fixture.mjs';
+import {contractFixture} from '../tests/english-contract-fixture.mjs';
+execFileSync(process.execPath,['scripts/build-english-adult-db-test.mjs']);
+const id='00000000-0000-0000-0000-000000000000';let sql=readFileSync('/tmp/english-adult-db-test.sql','utf8').replace(JSON.stringify(adultFixture(id)),JSON.stringify(contractFixture('youngsun',id)));
+const cases=[['{records,0,data,completion}','missing completion'],['{records,0,data,started_at}','missing started_at'],['{records,0,data,ended_at}','missing ended_at'],['{records,0,data,duration_evidence}','missing duration'],['{records,0,data,achievement_rubric}','missing rubric'],['{records,0,data,achievement_scores}','missing achievement scores'],['{records,0,data,sentences,0,sentence_id}','missing sentence_id'],['{records,0,data,sentences,0,expansion_level}','missing expansion'],['{records,1,data,scores,grammar,hint}','missing hint'],['{records,1,data,scores,grammar,rubric_version}','missing rubric_version'],['{records,4,data,attempts,0,attempt_id}','missing attempt_id'],['{records,1,data,domain_scores,business,scores,grammar,hint}','missing domain hint']];
+let checks=cases.map(([path,label])=>`caught:=false;begin perform public.english_test_receive(run,b #-${JSON.stringify(path).replaceAll('"',"'")});exception when others then caught:=true;end;assert caught,'${label}';`).join('\n');
+checks+=`\ncaught:=false;begin perform public.english_test_receive(run,jsonb_set(b,'{records,0,data,confidence}','{"burden_before":null,"burden_after":null,"speaking":null,"self_reported":true}'));exception when others then caught:=true;end;assert caught,'empty self-report rejected';\n`;
+sql=sql.replace('receipt:=public.english_test_receive(run,b);',checks+'\n receipt:=public.english_test_receive(run,b);');
+sql=sql.replace("begin perform public.english_test_receive(run,jsonb_set(b,'{is_example}','false'));",`begin perform public.english_test_receive(run,jsonb_set(b,'{is_example}','false'));`);
+const cloneCheck=`
+ select snapshot->'data' into r from english_sandbox.child_english_history where user_id=auth.uid() and child='youngsun' and kind='lesson' and id=b->'records'->0->>'id' and operation='DELETE' order by changed_at desc limit 1;
+ r:=public.english_test_receive(run,jsonb_build_object('schema_version',3,'output_contract','family-gpt-v1','test_only',true,'is_example',true,'records',jsonb_build_array(jsonb_build_object('kind','lesson','id','test:'||run::text||':renamed-deleted','child','youngsun','date',b->'records'->0->>'date','data',r,'is_example',true))));
+ perform set_config('english.sync_write','',true);
+ r:=public.english_test_process(run,(r->>'receipt_id')::uuid);assert r->>'status'='failed','renamed exact deleted clone rejected';assert (r->>'error') like '삭제된 수업%','exact clone guard reason';
+ assert not exists(select 1 from english_sandbox.child_english_records where user_id=auth.uid() and id='test:'||run::text||':renamed-deleted'),'no renamed clone saved';
+`;
+sql=sql.replace("begin perform public.english_test_receive(run,jsonb_set(b,'{is_example}','false'));",cloneCheck+"begin perform public.english_test_receive(run,jsonb_set(b,'{is_example}','false'));");
+sql=sql.replace('PASS ADULT v3','PASS STRICT GPT OUTPUT');
+writeFileSync('/tmp/english-contract-db-test.sql',sql);

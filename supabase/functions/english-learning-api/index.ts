@@ -1,5 +1,5 @@
 // User JWT is verified by the gateway AND Auth. Never use a Service Role key.
-import {adultSummary,summarize,reviewDue,today,ordered} from './english-core.mjs';
+import {validateTransportBundle,adultSummary,summarize,reviewDue,today,ordered} from './english-core.mjs';
 const cors={'Access-Control-Allow-Origin':'https://sunup00-hys.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin'};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
 Deno.serve(async(req:Request)=>{
@@ -16,8 +16,9 @@ Deno.serve(async(req:Request)=>{
   if(body.child!==undefined&&!['seojun','chaewon','youngsun'].includes(body.child))return json({ok:false,error:'Invalid child'},400);
   if(body.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(body.date))return json({ok:false,error:'Invalid date'},400);
   if(body.action==='receive'){
+   validateTransportBundle(body.bundle);if(body.child&&body.child!==body.bundle.records[0].child)return json({ok:false,error:'Learner mismatch'},400);
    const receipt=await call('receive_child_english',{p_bundle:body.bundle});
-   if(body.defer_processing===true)return json({ok:true,receipt,applied:false});
+   if(body.defer_processing===true)return json({ok:true,received:true,receipt,applied:false});
    try{const result=await call('process_child_english',{p_receipt:receipt.receipt_id,p_retry:false});const applied=result.status==='applied';return json({ok:applied,received:true,receipt,result,applied},applied?200:202);}
    catch(e){return json({ok:false,received:true,receipt,error:e.message,retryable:true},202);}
   }

@@ -1,3 +1,5 @@
+> 최신 신규 GPT 출력과 프로젝트 첨부 교체는 [family-english-file-contract.md](family-english-file-contract.md)를 따릅니다. 기존 스키마 이름은 가져오기 호환용이며 신규 출력에는 엄격 스키마 2종과 output_contract=family-gpt-v1을 사용합니다. FILE_IMPORT 유지.
+
 # English Learning API v2
 
 Endpoint: `https://mwwzfrslmqhcgywnhrir.supabase.co/functions/v1/english-learning-api`
