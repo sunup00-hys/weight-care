@@ -7,3 +7,5 @@
 .ca-week-heading{display:block;font-weight:700;line-height:1.65;color:#65728b;padding:5px 1px}
 
 .ca-task-manager{margin-top:20px;border-top:1px solid #e5eaf2;padding-top:16px}.ca-task-manager summary{font-weight:700;cursor:pointer}.ca-task-list small{display:block;color:#77839a;font-size:11px}.ca-task-manager .ca-task button{padding:8px 12px;font-size:12px}.ca-task-weekdays{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:8px 0 16px}.ca-task-weekdays label{display:flex;align-items:center;gap:4px;margin:0}.ca-task-weekdays input{width:auto;margin:0}.ca-edit-message{color:#b94848;font-size:14px;line-height:1.7}.ca-edit-message:empty{display:none}
+
+.ca-task-actions{display:flex;gap:8px;flex-shrink:0}.ca-task-list .ca-task>span{min-width:0;overflow-wrap:anywhere}.ca-task-edit{display:block;padding:16px 0}.ca-task-edit>label{display:block}.ca-task-edit .ca-task-weekdays{margin:0}.ca-task-edit .ca-task-actions{margin-top:12px}.ca-task-edit .ca-edit-message{margin-bottom:0}@media(max-width:380px){.ca-task-actions{gap:5px}.ca-task-manager .ca-task button{padding:8px 10px}}
