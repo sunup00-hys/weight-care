@@ -86,6 +86,28 @@
 <section class="card"><h2>의사에게 확인할 질문</h2><ol id="healthQuestions" class="health-question-list"></ol><form id="healthNotesForm"><label for="healthNotes">진료 메모 · 의사 설명 / 재검 날짜 / 처방 변경</label><textarea id="healthNotes" rows="6" maxlength="20000" placeholder="진료 때 들은 내용을 적고 저장하세요."></textarea><div id="healthNotesPrint" class="hidden"></div><div class="actions health-tools"><button type="submit" id="healthNotesSave" disabled>진료 메모 저장</button><span id="healthNotesMsg" role="status" aria-live="polite"></span></div></form></section>
 <section class="card"><h2>인포그래픽 · 검사자료 원본</h2><div id="healthCorrections" class="notice warn"></div><p class="graph-note">이미지를 다시 그리거나 내용을 바꾸지 않은 원본입니다. 확대해서 확인하거나 원본 파일을 내려받을 수 있습니다. 옆으로 누운 자료도 원본 방향을 유지합니다.</p><div id="healthDocuments"></div></section>
 <section class="card"><h2>자료 출처와 정리 기준</h2><div id="healthSources"></div><div class="care-links" id="healthMedicalLinks"></div></section>
+<section class="card" id="fungalCareCard" aria-labelledby="fungalCareTitle">
+  <div class="eyebrow">FOOT &amp; NAIL CARE</div>
+  <h2 id="fungalCareTitle">무좀 · 발톱 무좀 관리</h2>
+  <p class="graph-note">발과 발톱을 함께 치료하고 재발을 줄이는 것이 목표입니다. 아래는 진료 상담용 선택지이며 실제 처방이나 치료 시작 기록이 아닙니다.</p>
+  <h3>기본 선택지 · 바르는 약 중심</h3>
+  <div class="grid">
+    <div class="stat"><strong>발 무좀 | 라미실 등</strong><p>테르비나핀 크림 등 피부용 항진균제. 일반적으로 1~4주, 제품과 증상에 따라 사용 기간을 확인합니다.</p></div>
+    <div class="stat"><strong>발톱 무좀 | 주블리아 등</strong><p>에피나코나졸 10% 외용액은 보통 하루 1회, 48주 사용합니다. 피부과에서 무좀균 검사와 발톱 침범 범위를 확인한 뒤 처방을 상담합니다.</p></div>
+  </div>
+  <div class="notice">간수치가 높거나 원인이 확인되지 않았다면 먹는 항진균제를 임의로 시작하지 않고, 외용제 중심 치료를 먼저 상담합니다.</div>
+  <h3>최종 선택지 · 먹는 약 치료 검토</h3>
+  <div class="grid">
+    <div class="stat"><strong>테르비나핀 경구제</strong><p>발톱 무좀의 대표적인 경구 치료제로 통상 약 12주(상태에 따라 12~16주). 활동성 또는 만성 간질환에서는 금기입니다.</p></div>
+    <div class="stat"><strong>대안 | 이트라코나졸</strong><p>균 종류와 약물 적합성에 따라 의사가 선택할 수 있습니다. 이 약도 간독성과 약물 상호작용 위험이 있어 임의 대체하지 않습니다.</p></div>
+  </div>
+  <p><strong>전환 조건:</strong> 간수치 상승 원인 및 간질환 여부 확인 → 담당의가 복용 가능 여부 판단 → 무좀균 확인 및 약물 상호작용 검토 → 필요한 간기능 추적검사 계획 수립. 간수치 정상화만으로 복용 가능하다고 판단하지 않습니다.</p>
+  <h3>병원 방문 · 치료 경과</h3>
+  <ul class="health-list"><li>첫 진료에서 발톱 무좀균 검사, 치료 기간과 예상 비용, 장기 처방 및 재방문 주기를 상담합니다.</li><li>먹는 약은 처방 전 간기능 확인과 담당의가 정한 추적검사가 필요합니다. 특별한 이유 없는 매주 방문이나 고가 레이저 권유는 필요성을 확인합니다.</li><li>정상 발톱이 완전히 자라는 데는 12~18개월까지 걸릴 수 있습니다. 통증, 붓기, 상처, 고름이 생기거나 악화되면 조기에 진료받습니다.</li></ul>
+  <h3>매일 관리 · 재발 예방</h3>
+  <ul class="health-list"><li>발을 씻고 발가락 사이까지 충분히 말리기</li><li>양말 매일 교체, 신발 건조 및 번갈아 착용</li><li>발톱깎이와 수건을 공유하지 않고 발톱을 무리하게 깎지 않기</li><li>발과 발톱 치료를 함께 진행하고 월 1회 사진으로 정상 발톱이 자라는지 확인</li></ul>
+  <div class="care-links"><a href="https://www.aafp.org/afp/2021/1000/p359" target="_blank" rel="noopener noreferrer">발톱 무좀 치료 근거 (AAFP)</a><a href="https://www.aafp.org/afp/2025/1000/tinea-infections" target="_blank" rel="noopener noreferrer">피부 무좀 치료 (AAFP)</a><a href="https://academic.oup.com/bjd/article/195/6/920/8973917" target="_blank" rel="noopener noreferrer">발톱 진균증 진료지침 (BAD 2026)</a></div>
+</section>
 </div>
 <dialog id="healthImageDialog" class="health-image-dialog"><div class="actions health-tools"><button type="button" id="healthImageClose">닫기</button><button type="button" class="secondary" id="healthImageZoom">원래 크기 / 화면 맞춤</button></div><div class="health-image-scroll"><img id="healthImageFull" alt="선택한 건강자료 원본"></div></dialog>
 </div>
