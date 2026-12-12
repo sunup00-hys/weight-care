@@ -1,0 +1,736 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Family Speech v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "learner",
+    "lesson_id",
+    "date",
+    "status",
+    "topic",
+    "target_minutes",
+    "actual_minutes",
+    "daily_score",
+    "overall_score",
+    "coverage",
+    "level",
+    "answers",
+    "skills",
+    "kpis",
+    "strengths",
+    "weaknesses",
+    "next_plan",
+    "daily_anchors",
+    "week",
+    "cycle",
+    "evaluation",
+    "week_complete",
+    "audio_observed",
+    "expressions",
+    "review",
+    "stages",
+    "practice"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "learner": {
+      "enum": [
+        "seojun",
+        "chaewon"
+      ]
+    },
+    "lesson_id": {
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_minutes": {
+      "enum": [
+        15,
+        20
+      ]
+    },
+    "actual_minutes": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "daily_score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "overall_score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "coverage": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "level": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 7
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "answer",
+          "assistance",
+          "phase"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assistance": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          "phase": {
+            "enum": [
+              "initial",
+              "retry",
+              "transfer"
+            ]
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "presentation": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "thinking": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "logic": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "point_first": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "question_response": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "debate": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "emotion": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "vocabulary": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "delivery": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "anchor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "level": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "anchor",
+            "level"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "kpis": {
+      "type": "object",
+      "properties": {
+        "point_first": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "example": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "question_response": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "rebuttal": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "emotion_expression": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "new_expression": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "feedback_improvement": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "success",
+            "opportunities"
+          ],
+          "properties": {
+            "success": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "opportunities": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "strengths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "weaknesses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_plan": {
+      "type": "string"
+    },
+    "daily_anchors": {
+      "type": "object",
+      "properties": {
+        "thinking": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "logic": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "expression": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "application": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "week": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "cycle": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999
+    },
+    "evaluation": {
+      "enum": [
+        "diagnostic",
+        "daily",
+        "weekly",
+        "monthly",
+        "course"
+      ]
+    },
+    "week_complete": {
+      "type": "boolean"
+    },
+    "audio_observed": {
+      "type": "boolean"
+    },
+    "expressions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "review",
+          "topic",
+          "background",
+          "opinion",
+          "evidence",
+          "challenge",
+          "presentation",
+          "feedback",
+          "retry"
+        ]
+      }
+    },
+    "practice": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "enum": [
+              "found",
+              "training",
+              "independent_transfer"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "area",
+          "result"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "learner": {
+            "const": "seojun"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target_minutes": {
+            "const": 20
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "learner": {
+            "const": "chaewon"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "target_minutes": {
+            "const": 15
+          }
+        }
+      }
+    }
+  ]
+}

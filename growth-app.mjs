@@ -1,6 +1,6 @@
-import {mountSpeech} from './speech-app.mjs?v=20261212speech1';
+import {mountSpeech} from './speech-app.mjs?v=20261212speech2';
 import {mountEnglish} from './english-app.mjs?v=20261208report2';
-import {mountActivity} from './child-activity.mjs?v=20261209tasks3';
+import {mountActivity} from './child-activity.mjs?v=20261212speech2';
 import {metrics,children,fmt,today,stamp,range,adjusted,validate,smooth} from './growth-core.mjs?v=20261115b';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db,uid=null,preview=false,records=[],years=1,entry='seojun',historyChild='seojun',historyMetric='height_cm',editing=null,loading=false;
