@@ -803,6 +803,11 @@ export function mountSpeech({ context }) {
   function authorize() {
     if (!consent || !context().uid || context().preview || dialog.open) return;
     const q = consent;
+    const callback = q.get("redirect_uri");
+    if (!["https://chatgpt.com/connector/oauth/FjyMv87K038F","https://chatgpt.com/connector_platform_oauth_redirect"].includes(callback)) {
+      consent = null;
+      throw Error("등록되지 않은 인증 반환 주소입니다.");
+    }
     consent = null;
     history.replaceState(null, "", location.pathname + location.search);
     dialog.innerHTML =
@@ -820,9 +825,7 @@ export function mountSpeech({ context }) {
           dialog.querySelector("[role]").textContent = error.message;
           return;
         }
-        const dest = new URL(
-          "https://chatgpt.com/connector_platform_oauth_redirect",
-        );
+        const dest = new URL(callback);
         dest.search = new URLSearchParams({
           code: data,
           state: q.get("state"),

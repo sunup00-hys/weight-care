@@ -1,5 +1,7 @@
 const base=Deno.env.get('SUPABASE_URL')!, key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const issuer=base+'/functions/v1/family-speech',resource=issuer+'/mcp',redirect='https://chatgpt.com/connector_platform_oauth_redirect';
+const callback='https://chatgpt.com/connector/oauth/FjyMv87K038F';
+const validRedirect=(uri:string|null)=>uri===redirect||uri===callback;
 const auth='https://sunup00-hys.github.io/weight-care/growth.html';
 const metadata={issuer,authorization_endpoint:issuer+'/authorize',token_endpoint:issuer+'/token',registration_endpoint:issuer+'/register',response_types_supported:['code'],grant_types_supported:['authorization_code','refresh_token'],code_challenge_methods_supported:['S256'],token_endpoint_auth_methods_supported:['none'],scopes_supported:['speech'],authorization_response_iss_parameter_supported:true};
 const reply=(v:unknown,status=200,headers={})=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json','cache-control':'no-store',...headers}});
@@ -44,12 +46,12 @@ Deno.serve(async(req:Request)=>{
    return reply({client_id:'speech-chatgpt',redirect_uris:[redirect],token_endpoint_auth_method:'none',grant_types:metadata.grant_types_supported,response_types:['code']},201);
   }
   if(path==='/authorize'){
-   if(q.get('redirect_uri')!==redirect||q.get('response_type')!=='code'||q.get('code_challenge_method')!=='S256'||!q.get('state')||!['speech-chatgpt','https://chatgpt.com/oauth/client.json'].includes(q.get('client_id')||'')||!/^[-_a-zA-Z0-9]{43}$/.test(q.get('code_challenge')||'')||(q.has('resource')&&q.get('resource')!==resource))return bad();
+   if(!validRedirect(q.get('redirect_uri'))||q.get('response_type')!=='code'||q.get('code_challenge_method')!=='S256'||!q.get('state')||!['speech-chatgpt','https://chatgpt.com/oauth/client.json'].includes(q.get('client_id')||'')||!/^[-_a-zA-Z0-9]{43}$/.test(q.get('code_challenge')||'')||(q.has('resource')&&q.get('resource')!==resource))return bad();
    return Response.redirect(auth+'#speech-consent='+encodeURIComponent(q.toString()),302);
   }
   if(path==='/token'&&req.method==='POST'){
    const f=new URLSearchParams(await req.text()),renew=f.get('grant_type')==='refresh_token';
-   if((f.has('resource')&&f.get('resource')!==resource)||(!renew&&(f.get('grant_type')!=='authorization_code'||f.get('redirect_uri')!==redirect||!/^[-._~a-zA-Z0-9]{43,128}$/.test(f.get('code_verifier')||''))))return bad();
+   if((f.has('resource')&&f.get('resource')!==resource)||(!renew&&(f.get('grant_type')!=='authorization_code'||!validRedirect(f.get('redirect_uri'))||!/^[-._~a-zA-Z0-9]{43,128}$/.test(f.get('code_verifier')||''))))return bad();
    const x=await rpc(renew?'renew':'exchange',await digest(f.get(renew?'refresh_token':'code')||''),{client_id:f.get('client_id'),challenge:await digest(f.get('code_verifier')||'',true)});
    return x?reply(x):reply({error:'invalid_grant'},400);
   }
