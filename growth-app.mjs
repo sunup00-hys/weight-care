@@ -1,3 +1,4 @@
+import {mountSpeech} from './speech-app.mjs?v=20261212speech1';
 import {mountEnglish} from './english-app.mjs?v=20261208report2';
 import {mountActivity} from './child-activity.mjs?v=20261209tasks3';
 import {metrics,children,fmt,today,stamp,range,adjusted,validate,smooth} from './growth-core.mjs?v=20261115b';
@@ -6,7 +7,8 @@ let db,uid=null,preview=false,records=[],years=1,entry='seojun',historyChild='se
 const activity=mountActivity({context:()=>({db,uid,preview})});
 const childEnglish=mountEnglish({context:()=>({db,uid,preview})});
 const adultEnglish=mountEnglish({context:()=>({db,uid,preview}),adult:true});
-const english={refresh:()=>Promise.all([childEnglish.refresh(),adultEnglish.refresh()])};
+const speech=mountSpeech({context:()=>({db,uid,preview})});
+const english={refresh:()=>Promise.all([childEnglish.refresh(),adultEnglish.refresh(),speech.refresh()])};
 const table='child_growth_records',demoKey='child-growth-demo-v1';
 $('today').textContent=today().replaceAll('-','.');$('recordDate').value=today();$('recordDate').max=today();
 $('fields').innerHTML=Object.entries(metrics).map(([k,m])=>`<div><label for="${k}">${m.name} (${m.unit})</label><input id="${k}" type="number" min="${m.min}" max="${m.max}" step="${k.endsWith('_mm')?'1':'0.01'}" inputmode="decimal" placeholder="선택 입력"></div>`).join('');
