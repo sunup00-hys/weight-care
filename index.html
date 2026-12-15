@@ -780,7 +780,7 @@ function summaryModel(data,days,today){
 const labChartCategories=[['liver','간수치'],['glucose','혈당'],['a1c','당화혈색소'],['lipids','콜레스테롤'],['vitamins','비타민D'],['blood','혈색소 · 철분'],['kidney','신장'],['thyroid','갑상선']];
 const labChartMetrics=[
  {id:'vitd',group:'vitamins',label:'비타민D',short:'비타민D',unit:'ng/mL',color:'#f8d17a',aliases:['비타민D']},
- {id:'hb',group:'blood',label:'혈색소',short:'혈색소',unit:'g/dL',color:'#ff719d',aliases:['혈색소','Hemoglobin']},
+ {id:'hb',group:'blood',label:'혈색소',short:'혈색소',unit:'g/dL',color:'#ff719d',aliases:['혈색소','헤모글로빈','Hemoglobin']},
  {id:'iron',group:'blood',label:'혈중 철분',short:'철분',unit:'µg/dL',color:'#bba7ff',aliases:['혈중 철분','Iron']},
  {id:'cr',group:'kidney',label:'크레아티닌',short:'크레아티닌',unit:'mg/dL',color:'#56cbaa',aliases:['크레아티닌']},
  {id:'ft4',group:'thyroid',label:'free T4',short:'free T4',unit:'ng/dL',color:'#7bd4ee',aliases:['free T4']},
@@ -828,6 +828,36 @@ function labChartAxis(points){
  const lo=Math.floor(bottom/step)*step,hi=Math.max(lo+step*4,Math.ceil(top/step)*step),precision=step>=1?0:Math.min(3,Math.ceil(-Math.log10(step))+(step/power===2.5?1:0));
  return {lo,hi,step,precision};
 }
+
+function labMetricReference(metric,person=healthPerson){
+ const ranges={
+  alt:{lo:0,hi:35,label:'0–35'},
+  ast:{lo:0,hi:person==='wife'?35:40,label:person==='wife'?'0–35':'0–40'},
+  ggt:{lo:11,hi:63,label:'11–63'},
+  glucose:{lo:70,hi:100,label:'70–100 (공복 기준)'},
+  a1c:{lo:4,hi:5.6,label:'4–5.6'},
+  tc:{lo:person==='wife'?null:130,hi:200,label:person==='wife'?'200 미만':'130–200'},
+  ldl:{lo:null,hi:130,label:'130 미만 (개인별 목표 별도)'},
+  hdl:{lo:42,hi:60,label:'42–60 (검사기관 참고)'},
+  tg:{lo:null,hi:150,label:'150 미만'},
+  vitd:{lo:30,hi:100,label:'30–100 (병원 참고범위)'}
+ };
+ if(person==='wife')Object.assign(ranges,{
+  hb:{lo:11.5,hi:null,label:'11.5 초과 · 상한 미제공'},
+  iron:{lo:60,hi:null,label:'60 초과 · 상한 미제공'},
+  cr:{lo:null,hi:.95,label:'0.95 미만'},
+  ft4:{lo:.89,hi:1.76,label:'0.89–1.76'}
+ });
+ const ref=ranges[metric.id];
+ return ref?{...ref,unit:metric.unit}:null;
+}
+function labReferenceLegend(selected){
+ return '<div class="lab-reference-legend" aria-label="항목별 참고범위">'+selected.map(metric=>{
+  const ref=labMetricReference(metric);
+  return '<div style="border-left-color:'+metric.color+'"><strong>'+esc(metric.short)+'</strong> · '+esc(ref?ref.label+' '+metric.unit:'참고범위 미확인')+'</div>';
+ }).join('')+'</div><p class="summary-note">녹색 음영·점선은 각 항목의 참고범위입니다. 한쪽 기준만 제공된 항목은 그 방향만 표시합니다. 검사기관·성별·공복 여부에 따라 다르며, LDL·HDL 치료 목표 및 비타민D 보충 목표를 뜻하지 않습니다.</p>';
+}
+
 function labChartAxisPlan(selected){
  const unitKey=m=>String(m.unit||'').replace(/\s/g,'').toLowerCase(),units=[...new Set(selected.map(unitKey))],percent=units.includes('%');
  const groups=[];
@@ -835,13 +865,24 @@ function labChartAxisPlan(selected){
  else if(percent){groups.push({side:'left',metrics:selected.filter(m=>unitKey(m)!=='%')},{side:'right',metrics:selected.filter(m=>unitKey(m)==='%')})}
  else if(units.length===2){groups.push({side:'left',metrics:selected.filter(m=>unitKey(m)===units[0])},{side:'right',metrics:selected.filter(m=>unitKey(m)===units[1])})}
  else{groups.push({side:'left',metrics:selected.filter(m=>unitKey(m)===units[0])},{side:'right',metrics:selected.filter(m=>unitKey(m)!==units[0])})}
- return groups.filter(g=>g.metrics.length).map(g=>({...g,unit:[...new Set(g.metrics.map(m=>m.unit))].join(' · '),axis:labChartAxis(g.metrics.flatMap(m=>m.points))}));
+ return groups.filter(g=>g.metrics.length).map(g=>({...g,unit:[...new Set(g.metrics.map(m=>m.unit))].join(' · '),axis:labChartAxis(g.metrics.flatMap(m=>{const ref=labMetricReference(m);return [...m.points,...(ref?[ref.lo,ref.hi].filter(v=>v!==null).map(value=>({value})):[])];}))}));
 }
 function labChartSVG(data,selected){
  if(!selected.length)return summaryEmpty('위 버튼에서 표시할 항목을 선택하세요. 확인된 수치가 있는 항목만 그립니다.');
  const n=selected.length,L=62,R=472,W=555,T=78,B=276,H=380,axisMid=(L+R)/2,id='summaryLabTrend',plan=labChartAxisPlan(selected);
  const x=slot=>data.dates.length<2?axisMid:L+22+slot*(R-L-44)/(data.dates.length-1),axes=selected.map(metric=>{const group=plan.find(g=>g.metrics.some(m=>m.id===metric.id));return {...metric,axis:group.axis,side:group.side}}),y=(v,axis)=>B-(v-axis.lo)/(axis.hi-axis.lo)*(B-T);
  let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" style="min-width:0;max-width:100%" role="img" aria-label="검사 수치 변화 · '+n+'개 항목 · '+plan.length+'개 Y축" data-plot-left="'+L+'" data-plot-right="'+R+'" data-plot-top="'+T+'" data-plot-bottom="'+B+'"><defs><linearGradient id="'+id+'Bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172a4c"/><stop offset=".55" stop-color="#14203a"/><stop offset="1" stop-color="#251b40"/></linearGradient><filter id="'+id+'Glow"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="'+W+'" height="'+H+'" rx="23" fill="url(#'+id+'Bg)"/><circle cx="'+(W-100)+'" cy="18" r="110" fill="#536cff" opacity=".07"/><text x="27" y="30" font-size="14" font-weight="800" fill="#f1f5ff">검사 수치 변화</text>';
+
+ axes.forEach((metric,index)=>{
+  const ref=labMetricReference(metric);if(!ref)return;
+  const low=ref.lo??metric.axis.lo,high=ref.hi??metric.axis.hi,top=y(high,metric.axis),bottom=y(low,metric.axis);
+  svg+='<g data-lab-reference="'+metric.id+'" data-reference-side="'+metric.side+'"><title>'+esc(metric.label+' · 참고범위 '+ref.label+' '+metric.unit)+'</title><rect data-reference-band="'+metric.id+'" x="'+L+'" y="'+top+'" width="'+(R-L)+'" height="'+Math.max(0,bottom-top)+'" fill="#56cbaa" opacity="'+(n===1?'.20':'.09')+'"/>';
+  for(const value of [ref.lo,ref.hi].filter(v=>v!==null)){
+   const yy=y(value,metric.axis);svg+='<line data-reference-bound="'+metric.id+'" data-reference-value="'+value+'" x1="'+L+'" x2="'+R+'" y1="'+yy+'" y2="'+yy+'" stroke="'+(n===1?'#72d9b8':metric.color)+'" stroke-opacity=".8" stroke-width="1" stroke-dasharray="'+(index%2?'3 5':'6 4')+'"/>';
+   if(n===1)svg+='<text x="'+(R-7)+'" y="'+Math.max(T+11,Math.min(B-3,yy-5))+'" text-anchor="end" fill="#a9e6d4" font-size="11" font-weight="750">'+esc(value+' '+metric.unit)+'</text>';
+  }
+  svg+='</g>';
+ });
  for(let tick=0;tick<=4;tick++){const yy=T+(B-T)*tick/4;svg+='<line x1="'+L+'" x2="'+R+'" y1="'+yy+'" y2="'+yy+'" stroke="#b7c9e8" stroke-opacity=".14" stroke-dasharray="4 6"/>'}
  plan.forEach(group=>{const right=group.side==='right',xx=right?R:L,anchor=right?'start':'end',tx=xx+(right?8:-8),axis=group.axis,color=right?'#f6aa85':'#b7c9e8';svg+='<g data-lab-axis="'+group.side+'" data-axis-side="'+group.side+'"><line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="'+color+'" stroke-opacity=".65"/><text x="'+xx+'" y="55" text-anchor="'+(right?'end':'start')+'" font-size="12" font-weight="750" fill="'+color+'">'+esc((right?'오른쪽 · ':'왼쪽 · ')+group.unit)+'</text>';for(let value=axis.lo;value<=axis.hi+axis.step/10;value+=axis.step){const yy=y(value,axis);svg+='<line x1="'+(xx-3)+'" x2="'+(xx+3)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+color+'"/><text x="'+tx+'" y="'+(yy+4)+'" text-anchor="'+anchor+'" font-size="12" fill="'+color+'">'+value.toFixed(axis.precision)+'</text>'}svg+='</g>'});
  data.dates.forEach((d,slot)=>{const xx=x(slot),label=d.day?nice(d.day):d.label;svg+='<line x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+B+'" stroke="#b7c9e8" stroke-opacity=".09"/><text data-lab-date="'+esc(d.day||d.label)+'" x="'+xx+'" y="306" text-anchor="middle" font-size="12" fill="#c0cce5">'+esc(label)+'</text>'});
@@ -854,7 +895,7 @@ function summaryLabChartRender(report,error=false){
  $('labChartSeries').innerHTML=active.map(m=>'<button type="button" data-lab-metric="'+m.id+'" class="'+(!labChartHiddenMetrics.has(m.id)&&m.points.length?'selected':'')+'" aria-pressed="'+(!labChartHiddenMetrics.has(m.id)&&m.points.length?'true':'false')+'" style="--series-color:'+m.color+'" '+(!m.points.length?'disabled':'')+'><span aria-hidden="true"></span>'+esc(m.label)+(m.points.length?'':' · 미기록')+'</button>').join('');
  const plan=labChartAxisPlan(selected);
  $('labChartHelp').textContent=error?'검사 자료 조회 실패 · 최신 기록 불러오기로 재시도하세요.':!selected.length?'분류와 세부 항목을 선택하세요. 결과가 없는 항목은 미기록으로 표시합니다.':plan.map(g=>(g.side==='left'?'왼쪽':'오른쪽')+' 축: '+g.metrics.map(m=>m.short).join(' · ')+' ('+g.unit+')').join(' / ');
- $('labChartGraph').innerHTML=error?summaryEmpty('검사 자료를 불러오지 못했습니다.'):labChartSVG(data,selected);chartDecorate('labChartGraph');
+ $('labChartGraph').innerHTML=error?summaryEmpty('검사 자료를 불러오지 못했습니다.'):labChartSVG(data,selected)+(selected.length?labReferenceLegend(selected):'');chartDecorate('labChartGraph');
 }
 
 function summaryLabHTML(rows,columns){return rows.length?'<div class="summary-exam-wrap" tabindex="0" role="region" aria-label="검사 이력 비교표 · 좌우로 스크롤"><table class="summary-exam-table"><thead><tr><th scope="col">검사 항목 · 단위</th>'+columns.map(day=>'<th scope="col">'+esc(day)+'</th>').join('')+'<th scope="col">참고</th></tr></thead><tbody>'+rows.map(([label,unit,values,note])=>'<tr><th scope="row">'+esc(label)+'<small>'+esc(unit||'')+'</small></th>'+columns.map((day,i)=>'<td>'+esc(values?.[i]??'미확인')+'</td>').join('')+'<td class="summary-exam-note">'+esc(note||'—')+'</td></tr>').join('')+'</tbody></table></div>':summaryEmpty('저장된 검사 요약이 없습니다. 검사 상세 보기에서 자료를 확인하세요.')}
