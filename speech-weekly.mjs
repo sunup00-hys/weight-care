@@ -17,7 +17,7 @@ const unique=a=>[...new Set(a.filter(x=>typeof x==='string'&&x.trim()))];
 const stat=(n,v,d='')=>'<div class="stat"><small>'+esc(n)+'</small><b>'+esc(v)+'</b><small>'+esc(d)+'</small></div>';
 export function latestWeek(now=Date.now()){const s=sat(iso(now+KST));return cutoff(s)>now?add(s,-7):s}
 export function weekOf(d,record){if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date))return null;const s=sat(d.date);if(s!==d.date)return s;const t=record(d).timing||d.timing;const end=Date.parse(t?.ended_at);return t?.trusted===true&&Number.isFinite(end)&&iso(end+KST)===d.date?(end<cutoff(s)?s:add(s,7)):null}
-const timing=(d,record)=>{const t=record(d).timing||d.timing;return t?.trusted===true&&num(t.active_seconds)?t.active_seconds:null};
+const timing=(d,record)=>{const t=record(d).timing||d.timing;return t?.trusted===true&&num(t.active_seconds)&&t.active_seconds>0?t.active_seconds:null};
 const init=a=>a.flatMap(d=>(d.answers||[]).filter(x=>x.phase==='initial'&&Object.hasOwn(support,x.assistance)));
 const rate=a=>{const b=init(a);return {n:b.length,solo:b.length?round(b.filter(x=>x.assistance==='A').length/b.length*100):null,weighted:b.length?round(b.reduce((s,x)=>s+({A:100,B:80,C:50,D:20,E:0}[x.assistance]),0)/b.length):null}};
 const kp=(a,k)=>{let yes=0,n=0;for(const d of a){const v=d.kpis?.[k];if(v&&num(v.success)&&num(v.opportunities)&&v.opportunities>0){yes+=v.success;n+=v.opportunities}}return n?round(yes/n*100):null};

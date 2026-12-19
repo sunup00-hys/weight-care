@@ -1,4 +1,4 @@
-import {speechView,latestWeek} from './speech-weekly.mjs?v=20261219speech1';
+import {speechView,latestWeek} from './speech-weekly.mjs?v=20261219speech2';
 export function mountSpeech({ context }) {
   const nav = document.querySelector(".ca-tabs"),
     root = document.createElement("section");
