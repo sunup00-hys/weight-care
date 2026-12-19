@@ -1,3 +1,4 @@
+import {speechView,latestWeek} from './speech-weekly.mjs?v=20261219speech1';
 export function mountSpeech({ context }) {
   const nav = document.querySelector(".ca-tabs"),
     root = document.createElement("section");
@@ -835,276 +836,25 @@ export function mountSpeech({ context }) {
       };
   }
 
+  let selectedWeek = "";
   function render() {
     if (!active) return;
-    const c = context(),
-      ls = mine(),
-      last = ls.at(-1),
-      r = rate(ls),
-      scored = ls.filter((d) => d.overall_score != null),
-      latest = scored.at(-1),
-      level = ls.filter((d) => d.level != null).at(-1)?.level;
+    const c=context(), ls=mine();
     root.innerHTML =
-      '<div class="en-header row"><div><h2>AI 스피치 성장관리</h2><p class="muted">생각하고, 표현하고, 소통하는 능력</p></div><span class="en-badge">' +
-      (c.preview ? "체험 · 저장 불가" : "가족 계정 · 비공개 기록") +
-      '</span></div><div class="switch en-child">' +
-      Object.entries(names)
-        .map(([k, n]) => btn(n, 'data-child="' + k + '"', k === child))
-        .join("") +
-      '</div><nav class="en-nav">' +
-      tabs.map((t, i) => btn(t, 'data-page="' + i + '"', i === page)).join("") +
-      '</nav><div class="actions">' +
-      btn("새로고침", 'data-action="refresh"') +
-      btn("JSON 가져오기", 'data-action="import"') +
-      btn("수업 시작 자료 복사", 'data-action="context"') +
-      btn("미반영 처리", 'data-action="sync"') +
-      btn("연결 해제", 'data-action="revoke"') +
-      btn("기록 백업", 'data-action="backup"') +
-      '</div><p role="status" style="color:' +
-      (bad ? "#b94848" : "#63708a") +
-      '">' +
-      esc(message) +
-      '</p><p class="muted">학습 시간은 서버가 확인한 세션 기준입니다. 발화 시간과 다릅니다.</p><div id="speech-body"></div>';
-    const body = root.querySelector("#speech-body");
-    if (page === 0) {
-      const actual = ls.filter((d) => seconds(d) != null),
-        td = recent(ls, 1);
-      body.innerHTML =
-        section(
-          "학습 현황",
-          '<div class="grid">' +
-            stat(
-              "종합 레벨",
-              level ? "Lv." + level : "평가 전",
-              level ? levels[level - 1] : "초기 진단 필요",
-            ) +
-            stat(
-              "최근 종합 역량",
-              fmt(latest?.overall_score, "점"),
-              "관찰 범위 " + fmt(latest?.coverage, "%"),
-            ) +
-            stat("완전 독립 답변율", fmt(r.ind, "%"), r.n + "개 답변") +
-            stat("가중 독립성 지수", fmt(r.weighted, "%")) +
-            stat(
-              "완료 수업",
-              ls.filter((d) => d.status === "complete").length + "회",
-            ) +
-            stat(
-              "확인된 누적 시간",
-              total(ls),
-              actual.length +
-                "회 측정 · " +
-                (ls.length - actual.length) +
-                "회 미측정",
-            ) +
-            stat(
-              "오늘 / 목표 " + (child === "seojun" ? 20 : 15) + "분",
-              total(td),
-              td.some((d) => record(d).timing?.target_reached)
-                ? "목표 달성"
-                : td.some((d) => seconds(d) != null)
-                  ? "목표 미달"
-                  : "확인 전",
-            ) +
-            stat("최근 7일", total(recent(ls, 7))) +
-            stat("최근 28일", total(recent(ls, 28))) +
-            stat(
-              "일부 완료",
-              ls.filter((d) => d.status === "partial").length + "회",
-            ) +
-            stat("두괄식", fmt(pct(ls, "point_first"), "%")) +
-            stat("초기 대비", delta(ls)) +
-            "</div>",
-        ) +
-        section("다음 목표", esc(last?.next_plan || "초기 진단")) +
-        section("학습 달력", calendar(ls)) +
-        section(
-          "최근 7일 말하기 지표",
-          '<div class="grid">' + kpis(recent(ls, 7)) + "</div>",
-        );
-    }
-    if (page === 1)
-      body.innerHTML =
-        section(
-          "날짜 선택",
-          '<input type="date" id="speech-date" value="' +
-            esc(date) +
-            '" max="' +
-            today() +
-            '">' +
-            btn("이 날짜 수신 확인 및 반영", 'data-action="day"') +
-            rows
-              .filter(
-                (d) =>
-                  d.learner === child && record(d).cancelled && d.date === date,
-              )
-              .map((d) =>
-                btn(
-                  "취소 복구 · " + d.topic,
-                  'data-edit="' + esc(d.lesson_id) + '"',
-                ),
-              )
-              .join(""),
-        ) +
-        (ls
-          .filter((d) => d.date === date)
-          .map(detail)
-          .join("") || empty);
-    if (page === 2) {
-      body.innerHTML =
-        section(
-          "12주 기본 커리큘럼",
-          "<p>월 논리·두괄식 / 화 감정·친구 / 수 구술 / 목 토론 / 금 발표·설득 / 토 종합 사고 / 일 복습·평가</p>" +
-            weeks
-              .map((w, i) => {
-                const a = ls.filter(
-                  (d) => d.cycle === (last?.cycle || 1) && d.week === i + 1,
-                );
-                return (
-                  '<div class="item"><b>' +
-                  (i + 1) +
-                  "주 · " +
-                  w +
-                  "</b> · " +
-                  (a.some((d) => d.week_complete && d.status === "complete")
-                    ? "이수"
-                    : a.length
-                      ? a.length + "회 학습"
-                      : "기록 없음") +
-                  "</div>"
-                );
-              })
-              .join("") +
-            '<p class="muted">실제 진도는 별도 수업 기록으로 확인합니다. 날짜만으로 이수를 추정하지 않습니다.</p>',
-        ) +
-        section(
-          "다음 수업 계획",
-          last ? "<p>" + esc(last.next_plan) + "</p>" : empty,
-        );
-    }
-    if (page === 2)
-      body.innerHTML +=
-        section(
-          "현재 수준 · " + (level ? "Lv." + level : "진단 전"),
-          list(
-            skillsList.map(
-              (k) =>
-                label(k) +
-                " · " +
-                (ls.findLast((d) => d.skills[k]?.level)?.skills[k].level ||
-                  "미측정"),
-            ),
-          ),
-        ) + section("보충 훈련", training(ls));
-    if (page === 3) {
-      const skills = Object.fromEntries(skillsList.map((k) => [k, {}]));
-      Object.setPrototypeOf(skills, null);
-      for (const d of ls)
-        for (const [k, v] of Object.entries(d.skills)) {
-          skills[k] ??= {};
-          if (v.score != null) skills[k].score = v.score;
-          if (v.anchor != null) skills[k].score = v.anchor * 25;
-          if (v.level != null) skills[k].level = v.level;
-        }
-      body.innerHTML =
-        section(
-          "영역별 최신 평가",
-          Object.entries(skills)
-            .map(
-              ([k, v]) =>
-                '<div class="item"><div class="row"><b>' +
-                esc(label(k)) +
-                "</b><span>" +
-                esc(
-                  "초기 · 직전 · 최근 " +
-                    (() => {
-                      const a = ls
-                        .map((d) => d.skills[k])
-                        .filter((x) => x?.anchor != null || x?.score != null)
-                        .map((x) => x.score ?? x.anchor * 25);
-                      return fmt(a[0]) + " / " + fmt(a.at(-2)) + " / ";
-                    })(),
-                ) +
-                esc(
-                  fmt(v.score, "점") +
-                    " · " +
-                    (v.level ? "Lv." + v.level : "레벨 미측정"),
-                ) +
-                '</span></div><div style="height:8px;background:#eef1fa;border-radius:8px;margin-top:9px"><div style="height:8px;border-radius:8px;background:#729ac5;width:' +
-                (v.score ?? 0) +
-                '%"></div></div></div>',
-            )
-            .join("") || empty,
-        ) + section("핵심 KPI", '<div class="grid">' + kpis(ls) + "</div>");
-    }
-    if (page === 4)
-      body.innerHTML =
-        section("훈련 진도", training(ls)) +
-        section("최근 취약 영역", last ? list(last.weaknesses) : empty) +
-        section(
-          "다음 수업 반영",
-          last ? "<p>" + esc(last.next_plan) + "</p>" : empty,
-        ) +
-        section(
-          "최근 피드백 이력",
-          ls
-            .slice(-10)
-            .reverse()
-            .map(
-              (d) =>
-                '<div class="item"><b>' +
-                esc(d.date + " · " + d.topic) +
-                "</b>" +
-                list(d.weaknesses) +
-                "</div>",
-            )
-            .join("") || empty,
-        );
-    if (page === 5)
-      body.innerHTML =
-        report(ls) +
-        section("종합 역량 추이", chart(ls)) +
-        section(
-          "최근 7일 / 최근 28일",
-          '<div class="grid">' +
-            [7, 28]
-              .map((n) => {
-                const a = ls.filter(
-                    (d) =>
-                      (Date.parse(today()) - Date.parse(d.date)) / 86400000 < n,
-                  ),
-                  v = rate(a);
-                return stat(
-                  n + "일 독립 답변율",
-                  fmt(v.ind, "%"),
-                  a.length + "회 수업",
-                );
-              })
-              .join("") +
-            "</div>",
-        ) +
-        section(
-          "일자별 평가",
-          ls
-            .slice()
-            .reverse()
-            .map(
-              (d) =>
-                '<div class="item"><b>' +
-                esc(d.date + " · " + d.topic) +
-                "</b><p>" +
-                esc(
-                  "종합 " +
-                    fmt(d.overall_score, "점") +
-                    " · 관찰 범위 " +
-                    fmt(d.coverage, "%") +
-                    " · 독립 " +
-                    fmt(rate([d]).ind, "%"),
-                ) +
-                "</p></div>",
-            )
-            .join("") || empty,
-        );
+      '<div class="en-header row"><div><h2>AI 스피치 성장관리</h2><p class="muted">생각하고, 표현하고, 소통하는 능력</p></div><span class="en-badge">'+
+      (c.preview ? "체험 · 저장 불가" : "가족 계정 · 비공개 기록")+
+      '</span></div><div class="switch en-child">'+Object.entries(names).map(([k,n])=>btn(n,'data-child="'+k+'"',k===child)).join("")+
+      '</div><nav class="en-nav">'+["위클리","성장 리포트","수업 중 주요 발표·표현"].map((t,i)=>btn(t,'data-page="'+i+'"',i===page)).join("")+
+      '</nav><p role="status" style="color:'+(bad?"#b94848":"#63708a")+'">'+esc(message)+'</p><div id="speech-body"></div>'+
+      '<details class="card"><summary>수업 기록 관리</summary><div class="actions">'+
+      btn("새로고침",'data-action="refresh"')+btn("JSON 가져오기",'data-action="import"')+
+      btn("수업 시작 자료 복사",'data-action="context"')+btn("미반영 처리",'data-action="sync"')+
+      btn("연결 해제",'data-action="revoke"')+btn("기록 백업",'data-action="backup"')+
+      '</div><label>날짜 <input type="date" id="speech-date" value="'+esc(date)+'" max="'+today()+'"></label>'+
+      btn("이 날짜 수신 확인 및 반영",'data-action="day"')+
+      rows.filter(d=>d.learner===child&&d.date===date).map(d=>'<div class="item">'+esc(d.topic+(record(d).cancelled?' · 취소':' · 반영'))+' '+btn(record(d).cancelled?"취소 복구":"수정 및 이력",'data-edit="'+esc(d.lesson_id)+'"')+'</div>').join("")+
+      '<p class="muted">학습 시간은 서버가 확인한 세션 기준이며 실제 발화 시간과 다릅니다.</p></details>';
+    root.querySelector("#speech-body").innerHTML=speechView(ls,record,page,selectedWeek||latestWeek());
   }
   async function refresh() {
     const c = context(),
@@ -1359,6 +1109,7 @@ export function mountSpeech({ context }) {
     }
   });
   root.addEventListener("change", (e) => {
+    if (e.target.id === "speech-week") { selectedWeek=e.target.value; render(); }
     if (e.target.id === "speech-date") {
       date = e.target.value;
       render();
@@ -1397,7 +1148,7 @@ export function mountSpeech({ context }) {
       !document.hidden &&
       !dialog.open &&
       !busy &&
-      document.activeElement?.id !== "speech-date"
+      !["speech-date","speech-week"].includes(document.activeElement?.id)
     )
       refresh();
   }, 60000);
