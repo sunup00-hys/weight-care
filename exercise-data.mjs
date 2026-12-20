@@ -18,4 +18,20 @@ export const routines={
 };
 export function intervals(rounds){if(![1,3,4,5].includes(rounds))throw Error('라운드를 확인하세요.');return Array.from({length:rounds},(_,round)=>routines.cardio.moves.flatMap((move,index)=>[{round:round+1,index,phase:'운동',seconds:20,name:move[0]},{round:round+1,index,phase:'휴식',seconds:10,name:move[0]}])).flat();}
 
-for(const key of Object.keys(routines))routines[key].images=pictures[key];
+
+routines.support={
+ title:'지지대 · 하체 4동작',subtitle:'무릎 당기기 · 다리 들기 · 상체 회전 · 스쿼트',
+ creator:'홍둥이홈트',source:'./assets/exercise/support-overview.mp4',sourceTitle:'첨부한 4분할 운동 영상',date:'',
+ rule:'앞 3동작 각 50회 · 스쿼트 60초 × 3세트 (영상 표기)',
+ note:'영상에 표시된 횟수·시간입니다. 좌우 합산 기준은 영상에 명시되어 있지 않습니다. 처음에는 횟수·깊이를 줄이고, 움직이지 않는 튼튼한 지지대를 사용하세요.',
+ reps:['50회 · 영상 표기','50회 · 영상 표기','50회 · 영상 표기','60초 × 3세트 · 영상 표기'],
+ media:['support-knee','support-raise','standing-twist','support-squat'].map(name=>'./assets/exercise/'+name+'.mp4'),
+ moves:[
+  ['지지대 잡고 무릎 당기기','양손으로 지지대를 잡고 상체를 약간 기울인 뒤, 한쪽 무릎을 몸쪽으로 당겼다가 뒤로 뻗습니다. 반대쪽도 움직입니다.','허리를 과하게 꺾지 말고, 지지대를 밀어 넘어뜨리지 않도록 합니다.','무릎을 낮게 들고 다리를 뒤로 조금만 뻗습니다.'],
+  ['지지대 잡고 앞다리 들기','몸 뒤쪽의 지지대를 잡고 한쪽 다리를 앞으로 들었다가 천천히 내립니다. 반대쪽도 움직입니다.','반동으로 높이 차지 말고, 균형을 유지할 수 있는 높이까지만 듭니다.','무릎을 조금 굽혀 낮게 들어 올립니다.'],
+  ['반쯤 앉아 상체 돌리기','무릎을 조금 굽혀 반쯤 앉은 자세에서 팔을 들고 상체를 좌우로 천천히 돌립니다.','무릎 방향은 유지하고 허리를 끝까지 비틀지 않습니다.','조금만 앉거나 선 자세로 회전 범위를 줄입니다.'],
+  ['지지대 잡고 스쿼트','지지대를 가볍게 잡고 엉덩이를 뒤로 보내며 앉았다가 일어납니다.','영상처럼 깊게 앉기보다, 발바닥을 붙인 채 편안한 깊이까지만 앉습니다.','얕게 앉았다 일어나며 지지대로 균형을 잡습니다.']
+ ]
+};
+
+for(const key of Object.keys(routines))routines[key].images=pictures[key]||[];

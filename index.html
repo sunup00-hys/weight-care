@@ -158,7 +158,7 @@
 </section>
 </div></div><div class="footer">개인 건강 기록용 · 의료적 판단은 담당 의료진과 상의하세요.</div></main>
 <script type="module">
-import {mountExercise} from "./exercise.mjs?v=20261207a";
+import {mountExercise} from "./exercise.mjs?v=20261220support";
 
 import {balanceHTML,readAll} from './child-activity.mjs?v=20261206f';
 async function refreshChildPraise(){const el=document.getElementById('childPraiseSummary');try{let rows=[];if(preview)rows=JSON.parse(localStorage.getItem('child-activity-demo-v1')||'{}').ledger||[];else if(uid){const owner=uid;rows=await readAll(db,'child_praise_ledger',owner);if(uid!==owner)return;}el.innerHTML=balanceHTML(rows);}catch(e){el.textContent='포인트를 불러오지 못했습니다. 새로고침해 주세요.';}}
